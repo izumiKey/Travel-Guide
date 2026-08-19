@@ -370,13 +370,13 @@ const routes = {
       {w:"🍜 旺角 · 逛吃", d:"6个必去点集中在这一区"},
       {t:"11:40", w:"十字冰室 · 午餐", d:"等位+用餐约1小时", shop:"十字冰室"},
       {t:"12:40", w:"朗豪坊 · 逛街打卡", d:"通天电梯，约50分钟", shop:"朗豪坊"},
-      {t:"13:30", w:"妈咪鸡蛋仔", d:"排队约10-20分钟", shop:"妈咪鸡蛋仔"},
-      {t:"13:50", w:"佳佳甜品 · 动态", d:"就在鸡蛋仔隔壁，米其林糖水", shop:"佳佳甜品"},
-      {t:"14:00", w:"肥姐小食店", d:"14:00开门即排，建议13:55到", shop:"肥姐小食店"},
-      {t:"14:25", w:"曲奇四重奏", d:"文华商场地下，买手信", shop:"曲奇四重奏"},
-      {t:"14:45", w:"Donki 购物", d:"同商场2楼，逛约40分钟", shop:"Don Don Donki"},
-      {t:"15:20", w:"信和中心 · 动态", d:"动漫/谷子/追星，快速逛", shop:"信和中心"},
-      {t:"15:40", w:"旺角 → 中环", d:"荃湾线4站直达（不经尖沙咀），约12分钟", tr:1},
+      {t:"13:30", w:"曲奇四重奏", d:"文华商场就在朗豪坊旁，步行约2分钟，买手信", shop:"曲奇四重奏"},
+      {t:"13:45", w:"Donki 购物", d:"同商场2楼，逛约40分钟", shop:"Don Don Donki"},
+      {t:"14:25", w:"妈咪鸡蛋仔", d:"向东步行约3分钟，排队约10-20分钟", shop:"妈咪鸡蛋仔"},
+      {t:"14:45", w:"佳佳甜品 · 动态", d:"就在鸡蛋仔隔壁，米其林糖水", shop:"佳佳甜品"},
+      {t:"15:00", w:"肥姐小食店", d:"向南步行约5分钟；15:00人流仍旺，排队约15-25分钟", shop:"肥姐小食店"},
+      {t:"15:25", w:"信和中心 · 动态", d:"就在肥姐附近，动漫/谷子/追星，快速逛", shop:"信和中心"},
+      {t:"15:40", w:"旺角 → 中环", d:"步行至旺角站约5分钟，荃湾线直达中环，约15分钟", tr:1},
       {w:"🎡 中环 · 逛吃与落日", d:"大馆/摩天轮动态组合，17:40前到码头"},
       {t:"16:00", w:"大馆 · 可选", d:"免费，约40分钟，红砖建筑+艺术展；时间紧可跳过", shop:"大馆"},
       {t:"16:40", w:"步行至中环摩天轮", d:"大馆→摩天轮约15分钟", tr:1},
@@ -400,10 +400,10 @@ const routes = {
       {t:"11:15", w:"行李寄存 + 地铁前往旺角", d:"佐敦站荃湾线2站直达，约25分钟", tr:1},
       {t:"11:40", w:"十字冰室 · 午餐", shop:"十字冰室"},
       {t:"12:40", w:"朗豪坊 · 逛街打卡", shop:"朗豪坊"},
-      {t:"13:30", w:"妈咪鸡蛋仔", shop:"妈咪鸡蛋仔"},
-      {t:"14:00", w:"肥姐小食店", shop:"肥姐小食店"},
-      {t:"14:25", w:"曲奇四重奏 + Donki", d:"文华商场一次逛完", shop:"曲奇四重奏"},
-      {t:"15:40", w:"旺角 → 中环", d:"荃湾线4站直达，约12分钟", tr:1},
+      {t:"13:30", w:"曲奇四重奏 + Donki", d:"文华商场就在朗豪坊旁，一次逛完", shop:"曲奇四重奏"},
+      {t:"14:30", w:"妈咪鸡蛋仔", d:"向东步行约3分钟", shop:"妈咪鸡蛋仔"},
+      {t:"15:00", w:"肥姐小食店", d:"向南步行约5分钟", shop:"肥姐小食店"},
+      {t:"15:40", w:"旺角 → 中环", d:"步行至旺角站约5分钟，荃湾线直达，约15分钟", tr:1},
       {w:"🌧 中环 · 室内逛吃", d:"下雨也能玩"},
       {t:"16:00", w:"大馆 · 室内", d:"红砖建筑+艺术展，约40分钟", shop:"大馆"},
       {t:"16:45", w:"中环摩天轮 · 有顶棚", d:"排队+乘坐约40分钟", shop:"中环摩天轮"},
@@ -631,13 +631,17 @@ function openModal(id){
 function closeModal(){
   window._modalOpen=false;
   document.getElementById('modalOverlay').classList.remove('show');
+  var _sy=parseInt(document.body.dataset.scrollY)||0;
+  document.body.dataset.scrollY='';
+  var de=document.documentElement,prev=de.style.scrollBehavior;
+  // 瞬时恢复滚动位置，避免关闭浮窗时列表重新滑动
+  de.style.scrollBehavior='auto';
   document.body.style.overflow='auto';
   document.body.style.position='';
   document.body.style.top='';
   document.body.style.width='';
-  var _sy=parseInt(document.body.dataset.scrollY)||0;
-  document.body.dataset.scrollY='';
   window.scrollTo(0,_sy);
+  de.style.scrollBehavior=prev;
   if(window._resetScroll)window._resetScroll();
 }
 var pageScrolls={},currentPage='main';
@@ -648,7 +652,7 @@ function switchPage(id,el){
   pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
   if(id==='main')m.innerHTML=renderRoute('main');
   else if(id==='rain')m.innerHTML=renderRoute('rain');
-  else if(id==='dirMust')m.innerHTML=renderDir(["十字冰室","朗豪坊","妈咪鸡蛋仔","肥姐小食店","曲奇四重奏","Don Don Donki","星光大道","落日飞车 H1"],'必去清单');
+  else if(id==='dirMust')m.innerHTML=renderDir(["十字冰室","朗豪坊","曲奇四重奏","Don Don Donki","妈咪鸡蛋仔","肥姐小食店","落日飞车 H1","星光大道"],'必去清单');
   else if(id==='dirMongkok')m.innerHTML=renderDir(["佳佳甜品","义顺牛奶公司","吃茶三千","T.O.P 商场","信和中心","兆万中心","The Forest","十八座狗仔粉"],'旺角 · 补充店铺');
   else if(id==='dirTST')m.innerHTML=renderDir(["K11 Musea","Bakehouse","天星小轮","1881 Heritage","香港艺术馆","富豪雪糕车"],'尖沙咀 · 补充');
   else if(id==='dirCentral')m.innerHTML=renderDir(["中环摩天轮","大馆","兆成行","Aesop 歌赋街店","兰芳园","泰昌饼家","太平山缆车"],'中环 · 上环 · 可选');
