@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>香港一日游 · 旺角维港 Citywalk | 2026.08.20</title>
+<style>
+:root{
+  --bg:#f6f3ed; --card:#fffdf8; --ink:#23272e; --muted:#8f887d; --line:#e6dfd2;
+  --accent:#b3472f; --accent-deep:#8f3724; --accent-soft:#f6e7e1;
+  --green:#2f6d5a; --green-soft:#e3efe9;
+  --gold:#a97f34; --gold-soft:#f6ecd8;
+  --nav-bg:#1c2126; --nav-ink:#9aa0a6;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(35,39,46,.05),0 10px 28px rgba(35,39,46,.07);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;display:flex;min-height:100vh}
+nav{width:232px;background:var(--nav-bg);color:var(--nav-ink);position:fixed;top:0;left:0;height:100vh;padding:26px 0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+nav .logo{padding:0 24px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+nav .logo .kicker{font-size:10px;letter-spacing:.28em;color:var(--gold);font-weight:600;margin-bottom:6px}
+nav .logo .brand{font-family:var(--serif);font-size:17px;font-weight:700;color:#f2ede3;letter-spacing:.05em}
+nav .logo .date{font-size:11px;color:#6f767c;margin-top:4px;letter-spacing:.12em}
+nav .section{font-size:10px;letter-spacing:.2em;color:#5d6369;padding:18px 24px 6px;text-transform:uppercase}
+nav a{display:block;padding:10px 24px;color:var(--nav-ink);text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.15s}
+nav a:hover{color:#f2ede3;background:rgba(255,255,255,.04)}
+nav a.active{color:#f7f1e6;border-left-color:var(--gold);background:rgba(255,255,255,.06)}
+nav .hint{margin-top:auto;padding:18px 24px 4px;font-size:11px;color:#5d6369;line-height:1.7}
+nav .hint b{color:var(--gold);font-weight:600}
+main{margin-left:232px;flex:1;padding:44px 52px 80px;max-width:920px}
+.page-head{margin-bottom:30px;position:relative}
+.page-head .kicker{font-size:11px;letter-spacing:.3em;color:var(--gold);font-weight:600;margin-bottom:10px}
+.page-head h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1.3}
+.page-head .sub{font-size:13.5px;color:var(--muted);margin-top:10px}
+.page-head::after{content:'';display:block;width:52px;height:3px;border-radius:2px;margin-top:18px;background:linear-gradient(90deg,var(--gold),#e3c78f)}
+h3.shop-section{font-family:var(--serif);font-size:17px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+h3.shop-section::before{content:'';width:18px;height:2px;background:var(--gold);border-radius:1px}
+.progress-wrap{margin-bottom:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.progress-wrap .label{font-size:12px;color:var(--muted);white-space:nowrap}
+.progress-wrap .bar{flex:1;height:6px;background:#ece6da;border-radius:4px;overflow:hidden}
+.progress-wrap .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--accent),#d08a5a);transition:width .35s}
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:13px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-item{position:relative;margin-bottom:14px;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:.18s}
+.tl-item:not(.transit):not(.section-header){border-left:3px solid var(--accent);cursor:pointer}
+.tl-item:not(.transit):not(.section-header):hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(35,39,46,.1)}
+.tl-item::before{content:'';position:absolute;left:-26px;top:17px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:var(--bg)}
+.tl-item.transit::before{border-color:var(--green);border-style:dashed}
+.tl-item.section-header{background:transparent;border:none;box-shadow:none;padding:16px 16px 4px;margin-bottom:2px}
+.tl-item.section-header::before{display:none}
+.tl-item.section-header .what{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.tl-item.section-header .detail{font-size:12px;color:var(--muted);margin-top:2px}
+.tl-item .time{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+.tl-item.transit .time{color:var(--green)}
+.tl-item .what{font-weight:600;font-size:14.5px;margin-top:1px}
+.tl-item .detail{font-size:12.5px;color:#6a645a;margin-top:3px}
+.tl-dot{position:absolute;left:-26px;top:13px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:transparent;transition:.15s}
+.tl-dot.checked{background:var(--accent);color:#fff}
+.tl-dot.checked::after{content:'✓'}
+.tl-item.checked{opacity:.55}
+.tl-item.checked:hover{opacity:.8}
+.tl-item.transit.checked{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);cursor:pointer;transition:.18s;position:relative}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(35,39,46,.11)}
+.card.checked{opacity:.5}
+.card.checked:hover{opacity:.75}
+.card .name{font-family:var(--serif);font-weight:700;font-size:15.5px;padding-right:64px}
+.card .meta{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.card .short{font-size:12.5px;color:#5f594f;margin-top:7px}
+.tag{display:inline-block;font-size:10.5px;padding:2px 9px;border-radius:12px;font-weight:600;vertical-align:2px;margin-left:6px;letter-spacing:.03em}
+.tag-food{background:var(--accent-soft);color:var(--accent-deep)}
+.tag-cafe{background:#efedfb;color:#6c5ce7}
+.tag-shop{background:var(--green-soft);color:var(--green)}
+.tag-spot{background:var(--gold-soft);color:#8a6727}
+.dist-badge{position:absolute;top:12px;right:14px;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:14px;background:#eef3fb;color:#3b6bb8;white-space:nowrap}
+.dist-badge.near{background:#e7f3ea;color:var(--green)}
+.dist-badge.far{background:#f1edfa;color:#7c5cd6}
+.card-links{display:inline-flex;gap:4px;margin-left:6px;vertical-align:2px}
+.card-links a{font-size:10px;padding:1px 6px;border-radius:10px;text-decoration:none;opacity:.75}
+.card-links a:hover{opacity:1}
+.info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.info-card h3{font-family:var(--serif);font-size:15.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.info-card p{font-size:13px;color:#56504a}
+.info-card p b{color:var(--ink)}
+.info-card ul{margin:8px 0 0 18px;font-size:13px;color:#56504a}
+.info-card li{margin-bottom:4px}
+.loc-btn{margin:4px 6px 4px 0;padding:6px 14px;border:1px solid var(--line);border-radius:16px;background:#f8f4ec;cursor:pointer;font-size:12px;color:var(--ink);transition:.15s}
+.loc-btn:hover{border-color:var(--gold);color:var(--gold)}
+.loc-btn.reset{border-color:#e8c9c0;background:#fbf0ec;color:var(--accent)}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(28,33,38,.5);backdrop-filter:blur(3px);z-index:999;justify-content:center;align-items:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:18px;max-width:600px;width:92%;max-height:86vh;overflow-y:auto;box-shadow:0 18px 60px rgba(28,33,38,.3)}
+.modal .body{padding:24px 26px 26px}
+.modal .close{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1}
+.modal h3{font-family:var(--serif);font-size:20px;font-weight:700;margin:0 0 4px;padding-right:28px}
+.modal .info-row{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}
+.modal .desc{font-size:13.5px;margin:12px 0;color:#4c463f}
+.modal .must-try{font-size:13.5px;color:var(--accent);font-weight:600;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:10px 0 4px}
+.modal-check{display:inline-block;width:22px;height:22px;line-height:20px;text-align:center;border-radius:50%;border:2px solid #ccc;cursor:pointer;font-size:12px;margin-right:8px;vertical-align:2px;color:transparent}
+.modal-check.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+.platform-links{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.platform-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;transition:.15s;border:1px solid transparent}
+.platform-links a:hover{transform:translateY(-1px)}
+.platform-links a.or{background:#fff5f0;color:#c8441f;border-color:#f3cfc1}
+.platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
+.platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
+.platform-links a.map{background:var(--green-soft);color:var(--green);border-color:#c4ddd3}
+.platform-links a.amap{background:#eef3fb;color:#3b6bb8;border-color:#cddcef}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+@media (max-width:768px){
+  body{flex-direction:column}
+  nav{position:sticky;top:0;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;padding:8px 10px;gap:2px;overflow-x:auto;overflow-y:hidden;max-height:190px;box-shadow:0 2px 8px rgba(0,0,0,.18);align-items:center}
+  nav .logo,nav .section,nav .hint{display:none}
+  nav a{padding:6px 11px;font-size:12px;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;border-radius:6px}
+  nav a.active{border-left:none;border-bottom-color:var(--gold)}
+  nav.collapsed{max-height:38px;padding:4px 10px;flex-wrap:nowrap;overflow:hidden}
+  nav.collapsed a{display:none}
+  nav.collapsed a.active{display:inline-block;font-size:12px;padding:3px 10px}
+  nav.collapsed::after{content:' ▾ 展开';font-size:11px;color:var(--gold);padding:3px 6px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  main{margin-left:0;padding:24px 16px 60px}
+  .page-head h1{font-size:24px}
+  .modal{max-width:96vw}
+  .timeline{padding-left:26px}
+  .tl-item::before,.tl-dot{left:-23px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="kicker">HONG KONG</div>
+    <div class="brand">旺角 · 维港 Citywalk</div>
+    <div class="date">2026.08.20 周四</div>
+  </div>
+  <div class="section">路线</div>
+  <a href="#main" class="active" onclick="switchPage('main',this)">Plan A · 主路线（晴/小雨）</a>
+  <a href="#rain" onclick="switchPage('rain',this)">Plan B · 雨天备选</a>
+  <div class="section">店铺目录</div>
+  <a href="#dirMust" onclick="switchPage('dirMust',this)">必去清单</a>
+  <a href="#dirMongkok" onclick="switchPage('dirMongkok',this)">旺角 · 补充</a>
+  <a href="#dirTST" onclick="switchPage('dirTST',this)">尖沙咀 · 补充</a>
+  <a href="#dirCentral" onclick="switchPage('dirCentral',this)">中环 · 上环 · 可选</a>
+  <div class="section">实用信息</div>
+  <a href="#info" onclick="switchPage('info',this)">交通 · 预算 · 天气</a>
+  <div class="hint"><b>提示</b>：点击时间线上的圆点可标记已完成，进度会自动保存。</div>
+</nav>
+<main id="mainContent"></main>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<script>
+window.onerror=function(m,s,l,c,e){console.log("ERR:",m,"at line",l);return false};
+const shops = {
+  "十字冰室": {
+    tag:"food", cuisine:"港式冰室",
+    addr:"九龙旺角亚皆老街102号（近旺角东站）", time:"07:30-22:00", price:"HK$40-80", ac:"✅", sit:"✅",
+    desc:"港式怀旧冰室，装潢复古出片，餐牌地道。奶茶、菠萝油是经典，午市常餐分量实在，适合当午餐落脚点。",
+    must:"丝袜奶茶、菠萝油、招牌常餐",
+    lat:22.3208, lng:114.1716
+  },
+  "朗豪坊": {
+    tag:"shop", cuisine:"潮流商场",
+    addr:"旺角亚皆老街8号", time:"11:00-22:30（五六至23:00）", price:"丰俭由人", ac:"✅", sit:"✅",
+    desc:"九龙潮流地标，通天电梯直达8楼，近200间店铺。逛街、拍照、美食一站式，楼上食肆选择多，累了随时歇脚。",
+    must:"通天电梯、4-8楼潮流品牌",
+    lat:22.3174, lng:114.1689
+  },
+  "妈咪鸡蛋仔": {
+    tag:"food", cuisine:"港式小吃",
+    addr:"旺角花园街7号地下7C-7D铺", time:"12:00-22:30", price:"HK$20-40", ac:"⚠️", sit:"❌",
+    desc:"米其林推荐的鸡蛋仔专门店，现点现做，外脆内软蛋香浓；抹茶牛乳豆花也很出名，排队约10-20分钟。",
+    must:"原味鸡蛋仔、格仔饼、抹茶牛乳豆花",
+    lat:22.3164, lng:114.1710
+  },
+  "佳佳甜品": {
+    tag:"food", cuisine:"港式糖水",
+    addr:"旺角花园街1号鸿禧大厦地下2号铺", time:"12:00-01:00", price:"HK$25-45", ac:"✅", sit:"✅",
+    desc:"连续多年米其林必比登推荐，芝麻糊、杨枝甘露是镇店之宝。就在妈咪鸡蛋仔隔壁，顺路吃一碗正好。",
+    must:"芝麻糊、杨枝甘露、合桃露",
+    lat:22.3163, lng:114.1711
+  },
+  "肥姐小食店": {
+    tag:"food", cuisine:"卤味小食",
+    addr:"旺角登打士街55号4A铺", time:"14:00-23:00", price:"HK$20-40", ac:"❌", sit:"❌",
+    desc:"旺角人气卤味小食店，墨鱼、生肠、鸡肾即叫即切，芥辣豉油是灵魂。14:00开门前就开始排队，无堂食、边走边吃。",
+    must:"皇牌套餐（墨鱼+生肠+鸡肾）",
+    lat:22.3146, lng:114.1713
+  },
+  "曲奇四重奏": {
+    tag:"shop", cuisine:"手信曲奇",
+    addr:"旺角文华商场地下5号铺（砵兰街240-244号）", time:"约10:30-21:00", price:"HK$50-200", ac:"✅", sit:"❌",
+    desc:"港式蝴蝶酥与曲奇专门店，包装精致，很适合做手信带回家。与Donki同一商场，一次逛完。",
+    must:"蝴蝶酥、蝴蝶酥礼盒、曲奇礼盒",
+    lat:22.3169, lng:114.1692
+  },
+  "Don Don Donki": {
+    tag:"shop", cuisine:"日式杂货",
+    addr:"旺角文华商场2楼2A铺（旺角站E1出口）", time:"10:00-01:00", price:"丰俭由人", ac:"✅", sit:"❌",
+    desc:"日本惊安之殿堂，零食、药妆、小物应有尽有，一进门就是洗脑日系BGM，淘货超解压。旺角店为单层、无生鲜。",
+    must:"日本零食、药妆、可爱小物",
+    lat:22.3169, lng:114.1692
+  },
+  "星光大道": {
+    tag:"spot", cuisine:"海滨景点",
+    addr:"尖沙咀海滨长廊", time:"24小时", price:"免费", ac:"❌", sit:"⚠️",
+    desc:"维港海滨明星大道，明星手印、李小龙铜像都在这里。白天看海，入夜看两岸灯光，是第一次来香港必到的经典画面。",
+    must:"李小龙铜像、明星手印、维港夜景",
+    lat:22.2938, lng:114.1742
+  },
+  "落日飞车 H1": {
+    tag:"spot", cuisine:"观光巴士",
+    addr:"中环天星码头巴士总站（H1怀旧之旅）", time:"平日中环14:00-19:00约60分钟一班", price:"HK$41.8（全日票250）", ac:"❌", sit:"✅",
+    desc:"城巴开篷观光巴士，傍晚班次被网友称为“落日飞车”。从中环出发穿过港岛繁华街景，从黄昏坐到夜幕，18:20抵达尖沙咀，维港尽收眼底。",
+    must:"上层前排座位、17:00班次看日落",
+    lat:22.2864, lng:114.1596
+  },
+  "中环摩天轮": {
+    tag:"spot", cuisine:"观景设施",
+    addr:"中环民光街33号（AIA Vitality公园）", time:"周一至四12:00-22:00", price:"HK$20", ac:"✅", sit:"✅",
+    desc:"60米高空360度俯瞰维港，一圈约15-20分钟。票价亲民，傍晚和夜景时段最出片，排队约20-40分钟。",
+    must:"维港夜景、日落时段",
+    lat:22.2868, lng:114.1613
+  },
+  "大馆": {
+    tag:"spot", cuisine:"历史建筑群",
+    addr:"中环荷李活道10号", time:"约10:00-20:00", price:"免费", ac:"✅", sit:"⚠️",
+    desc:"前中区警署建筑群活化，红砖墙、监狱操场加艺术展览，拍照和逛展都合适，雨天也不怕。",
+    must:"监狱操场、艺术展览、红砖建筑",
+    lat:22.2811, lng:114.1547
+  },
+  "兆成行": {
+    tag:"shop", cuisine:"香薰精油",
+    addr:"上环苏杭街130A地铺（上环站A2步行约5分钟）", time:"周一至六09:30-17:30", price:"HK$30-80起", ac:"⚠️", sit:"❌",
+    desc:"舒淇推荐的60年老字号香薰店，半岛酒店同款香氛在这里也买得到。只收现金/八达通，排队约20分钟，下午5点半关门。",
+    must:"芒果麝香、佛手柑精油、酒店同款香薰",
+    lat:22.2864, lng:114.1498
+  },
+  "太平山缆车": {
+    tag:"spot", cuisine:"山顶景观",
+    addr:"中环花园道缆车站", time:"约07:30-22:00", price:"来回约HK$88", ac:"✅", sit:"✅",
+    desc:"山顶俯瞰维港全景确实震撼，但缆车排队常需1-2小时，一日游时间紧，本次建议放弃，留到下次过夜再上。",
+    must:"凌霄阁观景台、山顶夜景",
+    lat:22.2784, lng:114.1570
+  },
+  "信和中心": {
+    tag:"shop", cuisine:"动漫周边",
+    addr:"旺角弥敦道582-592号", time:"约10:00-22:00", price:"丰俭由人", ac:"⚠️", sit:"❌",
+    desc:"动漫、谷子、明星周边、手办、游戏机的“圣地”，小店林立，追星和二次元爱好者能逛很久。",
+    must:"动漫谷子、明星周边、手办",
+    lat:22.3151, lng:114.1710
+  },
+  "K11 Musea": {
+    tag:"shop", cuisine:"艺术商场",
+    addr:"尖沙咀梳士巴利道18号", time:"10:00-22:00", price:"丰俭由人", ac:"✅", sit:"✅",
+    desc:"星光大道旁的巨型艺术购物中心，中庭像美术馆一样出片。B2有网红刨冰朝日夫妇×屋子，还有喜茶、Mochiffon麻糬蛋糕等。",
+    must:"朝日夫妇×屋子刨冰、喜茶、Mochiffon",
+    lat:22.2943, lng:114.1751
+  },
+  "义顺牛奶公司": {
+    tag:"food", cuisine:"港式炖奶",
+    addr:"旺角豉油街66号（另有黑布街店）", time:"约12:00-23:00", price:"HK$25-45", ac:"✅", sit:"✅",
+    desc:"60多年老字号炖奶专门店，双皮奶滑嫩、姜汁撞奶暖胃，逛街走累了坐下来歇脚刚刚好。",
+    must:"双皮奶、姜汁撞奶",
+    lat:22.3150, lng:114.1688
+  },
+  "吃茶三千": {
+    tag:"cafe", cuisine:"手摇茶饮",
+    addr:"旺角上海街618号G04D铺", time:"12:00-21:15", price:"HK$25-40", ac:"✅", sit:"⚠️",
+    desc:"台湾人气茶饮店，松针绿茶加鲜奶的底子很特别，杯身设计好看适合拍照，常有排队。",
+    must:"国王珍珠奶茶、冻顶乌龙鲜奶茶",
+    lat:22.3158, lng:114.1668
+  },
+  "T.O.P 商场": {
+    tag:"shop", cuisine:"年轻商场",
+    addr:"旺角弥敦道700号（旺角站B口）", time:"约10:00-22:00", price:"丰俭由人", ac:"✅", sit:"⚠️",
+    desc:"主打年轻本土品牌的商场，3楼犀牛犀牛蛋饼、红豆烘焙的平价蛋挞都值得一试，学生党友好。",
+    must:"犀牛犀牛蛋饼、红豆烘焙蛋挞",
+    lat:22.3184, lng:114.1687
+  },
+  "兆万中心": {
+    tag:"shop", cuisine:"韩妆扭蛋",
+    addr:"旺角西洋菜南街2A号", time:"约12:00-22:00", price:"丰俭由人", ac:"⚠️", sit:"❌",
+    desc:"韩国美妆、夹公仔、扭蛋集中地，女生逛街很容易走不动路，适合见缝插针淘一淘。",
+    must:"韩妆、扭蛋、夹公仔",
+    lat:22.3168, lng:114.1686
+  },
+  "The Forest": {
+    tag:"shop", cuisine:"波鞋潮店",
+    addr:"旺角奶路臣街17号", time:"约10:00-22:00", price:"丰俭由人", ac:"✅", sit:"❌",
+    desc:"主打波鞋和潮流服饰的商场，运动品牌集中，喜欢球鞋的年轻人会逛得很开心。",
+    must:"波鞋、潮流服饰",
+    lat:22.3182, lng:114.1691
+  },
+  "十八座狗仔粉": {
+    tag:"food", cuisine:"怀旧小食",
+    addr:"旺角通菜街139号地下B铺", time:"24小时", price:"HK$30-50", ac:"⚠️", sit:"⚠️",
+    desc:"米其林街头小食，狗仔粉和火鸭翅是招牌，暖胃又便宜，适合晚上回程前垫一垫肚子。",
+    must:"狗仔粉、火鸭翅",
+    lat:22.3172, lng:114.1700
+  },
+  "Bakehouse": {
+    tag:"cafe", cuisine:"烘焙蛋挞",
+    addr:"尖沙咀汉口道44号地下（尖沙咀站A1出口）", time:"08:00-21:00", price:"HK$15-50", ac:"⚠️", sit:"❌",
+    desc:"酸种蛋挞排队名店，蛋香浓郁、挞皮酥脆，尖沙咀店以外带为主，路过顺手带几个。",
+    must:"酸种蛋挞、牛角包",
+    lat:22.2958, lng:114.1726
+  },
+  "天星小轮": {
+    tag:"spot", cuisine:"渡轮体验",
+    addr:"尖沙咀天星码头 ↔ 中环天星码头", time:"06:30-23:30高频开航", price:"HK$3.4-4.2", ac:"⚠️", sit:"✅",
+    desc:"百年历史的维港渡轮，吹海风看两岸，是最便宜的维港体验。坐上层视野更好，雨天有顶棚也不怕。",
+    must:"上层座位、维港海风",
+    lat:22.2932, lng:114.1710
+  },
+  "1881 Heritage": {
+    tag:"spot", cuisine:"历史建筑",
+    addr:"尖沙咀广东道2A号", time:"户外24小时", price:"免费", ac:"❌", sit:"❌",
+    desc:"前水警总部活化成的复古建筑群，欧式回廊加钟楼，傍晚灯光亮起后很出片。",
+    must:"复古建筑、夜景灯光",
+    lat:22.2950, lng:114.1703
+  },
+  "香港艺术馆": {
+    tag:"spot", cuisine:"艺术馆",
+    addr:"尖沙咀梳士巴利道10号", time:"约10:00-18:00（周四休馆）", price:"常设展免费", ac:"✅", sit:"✅",
+    desc:"星光大道旁的免费艺术馆，常设展览丰富，累了可以进来吹空调看展休息。",
+    must:"常设展览",
+    lat:22.2941, lng:114.1730
+  },
+  "富豪雪糕车": {
+    tag:"food", cuisine:"流动雪糕",
+    addr:"星光大道/天星码头附近", time:"随缘出没", price:"HK$10-15", ac:"❌", sit:"❌",
+    desc:"香港人的集体回忆，红白蓝雪糕车一出现就是打卡点，软雪糕奶香浓郁，路过一定要来一支。",
+    must:"软雪糕、莲花杯",
+    lat:22.2935, lng:114.1713
+  },
+  "Aesop 歌赋街店": {
+    tag:"shop", cuisine:"香氛护肤",
+    addr:"中环歌赋街", time:"约11:00-20:00", price:"HK$100+", ac:"✅", sit:"❌",
+    desc:"澳洲香氛护肤品牌，歌赋街店面设计很出圈，香薰、护手霜都是人气伴手礼，适合拍照打卡。",
+    must:"香薰、护手霜",
+    lat:22.2833, lng:114.1519
+  },
+  "兰芳园": {
+    tag:"food", cuisine:"港式茶餐厅",
+    addr:"中环结志街2号", time:"约07:30-18:00", price:"HK$30-60", ac:"⚠️", sit:"⚠️",
+    desc:"丝袜奶茶始祖，老字号茶档，奶茶香浓顺滑，本地人和游客都爱，路过中环值得来一杯。",
+    must:"丝袜奶茶、奶油猪",
+    lat:22.2836, lng:114.1544
+  },
+  "泰昌饼家": {
+    tag:"food", cuisine:"蛋挞老字号",
+    addr:"中环摆花街35号", time:"约08:00-21:00", price:"HK$10-30", ac:"⚠️", sit:"❌",
+    desc:"前港督最爱的蛋挞老字号，曲奇皮蛋挞香酥，路过顺手买一个当下午茶。",
+    must:"曲奇皮蛋挞",
+    lat:22.2838, lng:114.1539
+  }
+};
+const routes = {
+  "main": {
+    title:"Plan A · 主路线",
+    sub:"晴/小雨版 ｜ 地铁+步行 ｜ 旺角 → 中环 → 落日飞车 → 星光大道 → 返程",
+    items:[
+      {w:"🚄 抵港 · 前往旺角", d:"全程地铁，不打车"},
+      {t:"08:30", w:"广州东站出发（高铁）", d:"约1小时51分", tr:1},
+      {t:"10:21", w:"抵达香港西九龙站", d:"一地两检出关约30-45分钟", tr:1},
+      {t:"11:15", w:"行李寄存（如带箱）", d:"西九龙站寄存：背包HK$20/天、行李箱HK$30/天", tr:1},
+      {t:"11:15", w:"地铁前往旺角", d:"步行至佐敦站（约10分钟）→ 荃湾线2站直达旺角，全程约25分钟", tr:1},
+      {w:"🍜 旺角 · 逛吃", d:"6个必去点集中在这一区"},
+      {t:"11:40", w:"十字冰室 · 午餐", d:"等位+用餐约1小时", shop:"十字冰室"},
+      {t:"12:40", w:"朗豪坊 · 逛街打卡", d:"通天电梯，约50分钟", shop:"朗豪坊"},
+      {t:"13:30", w:"妈咪鸡蛋仔", d:"排队约10-20分钟", shop:"妈咪鸡蛋仔"},
+      {t:"13:50", w:"佳佳甜品 · 动态", d:"就在鸡蛋仔隔壁，米其林糖水", shop:"佳佳甜品"},
+      {t:"14:00", w:"肥姐小食店", d:"14:00开门即排，建议13:55到", shop:"肥姐小食店"},
+      {t:"14:25", w:"曲奇四重奏", d:"文华商场地下，买手信", shop:"曲奇四重奏"},
+      {t:"14:45", w:"Donki 购物", d:"同商场2楼，逛约40分钟", shop:"Don Don Donki"},
+      {t:"15:20", w:"信和中心 · 动态", d:"动漫/谷子/追星，快速逛", shop:"信和中心"},
+      {t:"15:40", w:"旺角 → 中环", d:"荃湾线4站直达（不经尖沙咀），约12分钟", tr:1},
+      {w:"🎡 中环 · 逛吃与落日", d:"大馆/摩天轮动态组合，17:40前到码头"},
+      {t:"16:00", w:"大馆 · 可选", d:"免费，约40分钟，红砖建筑+艺术展；时间紧可跳过", shop:"大馆"},
+      {t:"16:40", w:"步行至中环摩天轮", d:"大馆→摩天轮约15分钟", tr:1},
+      {t:"16:55", w:"中环摩天轮 · 可选", d:"排队+乘坐约40分钟，坐完正好到码头", shop:"中环摩天轮"},
+      {t:"17:40", w:"步行至观光巴士站排队", d:"摩天轮就在码头旁，提前20分钟到，落日飞车人气高", tr:1},
+      {t:"18:00", w:"落日飞车 H1 · 中环出发", d:"从黄昏坐到夜幕，19:20抵尖沙咀汉口道", shop:"落日飞车 H1"},
+      {w:"🌆 尖沙咀 · 星光大道与返程", d:"看完夜景直接回高铁站，顺路不绕"},
+      {t:"19:20", w:"星光大道 · 夜景", d:"简单逛20-30分钟，李小龙铜像+维港灯光", shop:"星光大道"},
+      {t:"19:50", w:"返回西九龙站", d:"步行至尖东站→屯马线1站到柯士甸→站内通道，约15分钟", tr:1},
+      {t:"20:05", w:"取行李 + 过关安检", d:"末班车人多，预留50分钟", tr:1},
+      {t:"21:00", w:"高铁回广州东", d:"约22:36到达", tr:1}
+    ]
+  },
+  "rain": {
+    title:"Plan B · 雨天备选",
+    sub:"预报大雨转中雨时启用 ｜ 中环室内+天星小轮替代落日飞车",
+    items:[
+      {w:"🚄 上午 · 旺角不变", d:"下雨不影响商场和小食"},
+      {t:"08:30", w:"广州东站出发（高铁）", tr:1},
+      {t:"10:21", w:"抵达香港西九龙站", tr:1},
+      {t:"11:15", w:"行李寄存 + 地铁前往旺角", d:"佐敦站荃湾线2站直达，约25分钟", tr:1},
+      {t:"11:40", w:"十字冰室 · 午餐", shop:"十字冰室"},
+      {t:"12:40", w:"朗豪坊 · 逛街打卡", shop:"朗豪坊"},
+      {t:"13:30", w:"妈咪鸡蛋仔", shop:"妈咪鸡蛋仔"},
+      {t:"14:00", w:"肥姐小食店", shop:"肥姐小食店"},
+      {t:"14:25", w:"曲奇四重奏 + Donki", d:"文华商场一次逛完", shop:"曲奇四重奏"},
+      {t:"15:40", w:"旺角 → 中环", d:"荃湾线4站直达，约12分钟", tr:1},
+      {w:"🌧 中环 · 室内逛吃", d:"下雨也能玩"},
+      {t:"16:00", w:"大馆 · 室内", d:"红砖建筑+艺术展，约40分钟", shop:"大馆"},
+      {t:"16:45", w:"中环摩天轮 · 有顶棚", d:"排队+乘坐约40分钟", shop:"中环摩天轮"},
+      {t:"17:30", w:"天星小轮 中环 → 尖沙咀", d:"替代落日飞车，船有顶棚", shop:"天星小轮"},
+      {w:"🌆 尖沙咀 · 室内+夜景"},
+      {t:"17:50", w:"K11 Musea 室内兜底", d:"喜茶/刨冰/麻糬蛋糕，躲雨+逛拍", shop:"K11 Musea"},
+      {t:"18:40", w:"星光大道夜景", d:"雨夜灯光，快看快走", shop:"星光大道"},
+      {t:"19:00", w:"返回西九龙站", d:"尖东→柯士甸1站→站内通道，约15分钟", tr:1},
+      {t:"19:20", w:"取行李 + 过关安检", d:"预留60分钟，从容等车", tr:1},
+      {t:"21:00", w:"高铁回广州东", tr:1}
+    ]
+  }
+};
+let userPos = null, distCache = {};
+var checklist={};
+try{checklist=JSON.parse(localStorage.getItem("hk2026_checks")||"{}")}catch(e){}
+function toggleCheck(id,el){
+  checklist[id]=!checklist[id];
+  try{localStorage.setItem("hk2026_checks",JSON.stringify(checklist))}catch(e){}
+  refreshAllChecks();
+}
+function refreshAllChecks(){
+  document.querySelectorAll(".tl-dot,.card,.timeline-item[data-shop],.modal-check").forEach(function(e){
+    var id=e.dataset.shop;if(!id)return;
+    if(checklist[id]){
+      e.classList.add("checked");
+      if(e.classList.contains("modal-check")){e.textContent="✓"}
+    }else{
+      e.classList.remove("checked");
+      if(e.classList.contains("modal-check")){e.textContent=""}
+    }
+  });
+  updateProgress();
+}
+function updateProgress(){
+  var el=document.getElementById("progressFill");if(!el)return;
+  var total=0,done=0;
+  document.querySelectorAll(".timeline .tl-item").forEach(function(it){
+    var id=it.dataset.shop;if(!id)return;
+    total++;if(checklist[id])done++;
+  });
+  var pct=total?Math.round(done/total*100):0;
+  el.style.width=pct+"%";
+  var txt=document.getElementById("progressTxt");
+  if(txt)txt.textContent=done+" / "+total+" 已完成";
+}
+function isMobile(){return /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent)}
+function haversine(lat1,ln1,lat2,ln2){
+  var R=6371,dLat=(lat2-lat1)*Math.PI/180,dLng=(ln2-ln1)*Math.PI/180;
+  var a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function getDist(id){
+  if(!userPos)return null;
+  var s=shops[id];if(!s||!s.lat)return null;
+  if(distCache[id]!==undefined)return distCache[id];
+  var km=haversine(userPos.lat,userPos.lng,s.lat,s.lng);
+  distCache[id]=km;return km;
+}
+function fmtDist(km){if(km===null)return'';if(km<.2)return Math.round(km*1000)+'m';return km.toFixed(1)+'km'}
+function distCls(km){if(km===null)return'';if(km<1)return'near';if(km>10)return'far';return''}
+function distBadgeHtml(id){var km=getDist(id);if(km===null)return'';return'<span class="dist-badge '+distCls(km)+'">'+fmtDist(km)+'</span>'}
+function refreshDist(){
+  distCache={};
+  document.querySelectorAll('.dist-badge-dynamic').forEach(function(el){
+    var km=getDist(el.dataset.shop);
+    if(km!==null){el.textContent=fmtDist(km);el.className='dist-badge dist-badge-dynamic '+distCls(km)}
+  });
+}
+function initGeo(){
+  try{
+    if(!navigator.geolocation)return;
+    navigator.geolocation.getCurrentPosition(function(pos){
+      userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      refreshDist();
+    },function(){},{enableHighAccuracy:true,timeout:10000,maximumAge:300000});
+  }catch(e){}
+}
+function setLocation(lat,lng,label){
+  userPos={lat:lat,lng:lng};
+  distCache={};
+  refreshDist();
+}
+function s2t(str){
+  var m={"馆":"館","点":"點","饭":"飯","记":"記","园":"園","楼":"樓","鱼":"魚","鸡":"雞","虾":"蝦","贝":"貝","车":"車","马":"馬","风":"風","电":"電","气":"氣","门":"門","国":"國","关":"關","汇":"匯","会":"會","东":"東","岛":"島","龙":"龍","云":"雲","达":"達","尔":"爾","亚":"亞","华":"華","万":"萬","宝":"寶","广":"廣","庙":"廟","庄":"莊","开":"開","张":"張","肠":"腸","面":"麵","头":"頭","发":"發","热":"熱","汤":"湯","饮":"飲","杂":"雜","货":"貨","买":"買","卖":"賣","铺":"鋪","饼":"餅","饺":"餃","烧":"燒","鸭":"鴨","鹅":"鵝","猪":"豬","药":"藥","医":"醫","厅":"廳","厨":"廚","卫":"衛","冻":"凍","卤":"滷","酱":"醬","盐":"鹽","鲜":"鮮","干":"乾","软":"軟","坚":"堅","丝":"絲","线":"線","红":"紅","绿":"綠","蓝":"藍","黄":"黃","艺":"藝","术":"術","设":"設","计":"計","览":"覽","画":"畫","书":"書","乐":"樂","声":"聲","体":"體","旧":"舊","历":"曆","罗":"羅","汉":"漢","斋":"齋","禅":"禪","湾":"灣","环":"環","维":"維","深":"深","旺":"旺","尖":"尖","锣":"鑼","尼":"尼","离":"離","邮":"郵","银":"銀","前":"前","后":"後","坊":"坊","家":"家"};
+  return str.split("").map(function(ch){return m[ch]||ch}).join("");
+}
+function linkXHS(name){return'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' 香港')+'&type=51'}
+function linkDP(name){return'https://www.dianping.com/search/keyword/341/0_'+encodeURIComponent(name)}
+function linkGMaps(name){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' 香港')}
+function linkAMap(name){return'https://uri.amap.com/search?keyword='+encodeURIComponent(name+' 香港')}
+function platLinks(name){
+  return'<div class="platform-links">'+
+    '<a class="map" href="'+linkGMaps(name)+'" target="_blank">🗺 Google 地图</a>'+
+    '<a class="amap" href="'+linkAMap(name)+'" target="_blank">📍 高德地图</a>'+
+    '<a class="or" href="https://www.openrice.com/zh/hongkong/restaurants?what='+encodeURIComponent(s2t(name))+'" target="_blank">🔍 OpenRice</a>'+
+    '<a class="xhs" href="'+linkXHS(name)+'" target="_blank">📕 小红书</a>'+
+    '<a class="dp" href="'+linkDP(name)+'" target="_blank">⭐ 大众点评</a>'+
+  '</div>';
+}
+function renderRoute(k){
+  var r=routes[k],h='';
+  h+='<div class="page-head"><p class="kicker">HONG KONG · 2026.08.20</p><h1>'+r.title+'</h1><p class="sub">'+r.sub+'</p></div>';
+  h+='<div class="progress-wrap"><span class="label" id="progressTxt">0 / 0 已完成</span><div class="bar"><i id="progressFill"></i></div></div>';
+  h+='<div class="timeline">';
+  r.items.forEach(function(it){
+    var isHdr=!it.tr&&!it.shop,cls=it.tr?'tl-item transit':isHdr?'tl-item section-header':'tl-item';
+    var click=it.shop?" onclick=\"openModal('"+it.shop+"')\" style=\"cursor:pointer\"":"";
+    if(isHdr){
+      h+='<div class="'+cls+'"><div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      h+='</div>';
+    }else{
+      var cid=it.shop||('_item_'+it.t+'_'+it.w.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g,'').substring(0,30));
+      h+='<div class="'+cls+'" data-shop="'+cid+'"'+click+'>'+
+         '<span class="tl-dot'+(checklist[cid]?' checked':'')+'" data-shop="'+cid+'" onclick="event.stopPropagation();toggleCheck(\''+cid+'\',this)"></span>';
+      h+='<div class="time">'+it.t;
+      if(it.shop){var d=getDist(it.shop);h+=' <span class="dist-badge-dynamic" data-shop="'+it.shop+'">'+(d!==null?fmtDist(d):'')+'</span>'}
+      h+='</div><div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      h+='</div>';
+    }
+  });
+  h+='</div>';
+  return h;
+}
+function renderDir(list,title){
+  var h='<div class="page-head"><p class="kicker">HONG KONG · 店铺目录</p><h1>'+title+'</h1><p class="sub">点击卡片查看详情 · 已打卡的会自动标记</p></div>';
+  var types={food:'🍜 美食',cafe:'☕ 咖啡·甜品',shop:'🛍️ 特色店铺',spot:'📍 景点·体验'};
+  var byType={};
+  list.forEach(function(id){var s=shops[id];if(!s)return;var t=s.tag;if(!byType[t])byType[t]=[];byType[t].push(id)});
+  for(var t in byType){
+    h+='<h3 class="shop-section">'+types[t]+'</h3><div class="grid">';
+    byType[t].forEach(function(id){
+      var s=shops[id],d=getDist(id);
+      h+='<div class="card'+(checklist[id]?' checked':'')+'" data-shop="'+id+'" onclick="openModal(\''+id+'\')">';
+      h+='<span class="dist-badge dist-badge-dynamic" data-shop="'+id+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
+      h+='<div class="name">'+id+' <span class="tag tag-'+s.tag+'">'+s.cuisine+'</span></div>';
+      h+='<div class="meta"><span>📍 '+s.addr+'</span><span>💰 '+s.price+'</span><span>🧊 '+s.ac+'</span></div>';
+      h+='<div class="short">'+s.desc.substring(0,72)+'…</div></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function renderInfo(){
+  return '<div class="page-head"><p class="kicker">HONG KONG · 实用信息</p><h1>交通 · 预算 · 天气</h1><p class="sub">出发前看一遍，路上随查</p></div>'+
+  '<div class="info-card"><h3>🚇 地铁速查（全程地铁，不打车）</h3><ul>'+
+  '<li><b>西九龙站 → 旺角</b>：步行至佐敦站（约10分钟）→ 荃湾线2站直达旺角，全程约25分钟，不换乘</li>'+
+  '<li><b>旺角 → 中环</b>：荃湾线4站直达（佐敦→尖沙咀→金钟→中环），约12分钟，不换乘</li>'+
+  '<li><b>中环 → 尖沙咀</b>：荃湾线4站回程，或天星小轮约15分钟（下船即观光巴士站）</li>'+
+  '<li><b>尖沙咀 → 西九龙站</b>：尖东站（屯马线）1站到柯士甸，站内通道进高铁站，约15分钟</li>'+
+  '<li>单程票价约HK$5-11，八达通/手机八达通通用</li></ul></div>'+
+  '<div class="info-card"><h3>💰 预算参考（人均）</h3><p>'+
+  '<b>高铁往返：</b>约¥450-550（广州东↔西九龙二等座）<br>'+
+  '<b>本地开销：</b>午餐十字冰室HK$80-120 + 小吃甜品HK$80-150 + 饮料HK$30-60 + 落日飞车HK$41.8 + 地铁HK$30-40 ≈ <b>HK$300-420</b><br>'+
+  '<b>购物：</b>曲奇、Donki 丰俭由人，另算</p></div>'+
+  '<div class="info-card"><h3>⛅ 天气与雨天切换</h3><p>'+
+  '<b>8/20 预报：</b>大雨转中雨，26-32℃，有风有骤雨，变数较大<br>'+
+  '<b>落日飞车</b>是开篷巴士，雨天可能停运——出发前看香港天文台 App「我的天文台」特别天气提示；<br>'+
+  '若停运，切换到导航里的 <b>Plan B · 雨天备选</b>，中环室内+天星小轮兜底。<br>'+
+  '<b>随身：</b>伞/轻便雨衣、防滑鞋；出太阳记得防晒；巴士上层风大，可带薄外套</p></div>'+
+  '<div class="info-card"><h3>🧳 行李与现金</h3><ul>'+
+  '<li>西九龙站有行李寄存（约10:00-21:00）：背包HK$20/天、行李箱HK$30/天</li>'+
+  '<li>现金建议 HK$300-500：肥姐、兆成行只收现金/八达通</li>'+
+  '<li>商场、Donki、连锁店普遍支持支付宝/微信；八达通坐地铁/小轮/巴士都方便</li>'+
+  '<li>充电宝必带，室内冷气足</li></ul></div>'+
+  '<div class="info-card"><h3>📍 位置模拟（GPS不可用时点按）</h3><p style="margin-bottom:8px">点击可模拟当前位置，查看各店距离：</p>'+
+  '<button class="loc-btn" onclick="setLocation(22.3043,114.1650);return false">🚄 西九龙站</button>'+
+  '<button class="loc-btn" onclick="setLocation(22.3180,114.1700);return false">🏙 旺角</button>'+
+  '<button class="loc-btn" onclick="setLocation(22.2868,114.1613);return false">🎡 中环</button>'+
+  '<button class="loc-btn" onclick="setLocation(22.2938,114.1742);return false">🌉 尖沙咀</button>'+
+  '<button class="loc-btn" onclick="setLocation(22.2864,114.1498);return false">🕯 上环兆成行</button>'+
+  '<button class="loc-btn reset" onclick="userPos=null;distCache={};refreshDist();return false">✕ 清除位置</button></div>';
+}
+function openModal(id){
+  var s=shops[id];if(!s)return;
+  var tags={food:'tag-food',cafe:'tag-cafe',shop:'tag-shop',spot:'tag-spot'};
+  var d=getDist(id),distHtml=d!==null?'<span>📏 距你 '+fmtDist(d)+'</span>':'';
+  var checked=checklist[id]?' checked':'';
+  document.getElementById('modalBox').innerHTML=
+    '<div class="body"><button class="close" onclick="closeModal()">✕</button>'+
+    '<h3><span class="modal-check'+checked+'" data-shop="'+id+'" onclick="event.stopPropagation();toggleCheck(\''+id+'\');refreshAllChecks()">'+(checklist[id]?'✓':'')+'</span>'+id+' <span class="tag '+tags[s.tag]+'">'+s.cuisine+'</span></h3>'+
+    '<div class="info-row"><span>📍 '+s.addr+'</span><span>🕒 '+s.time+'</span><span>💰 '+s.price+'</span>'+distHtml+'</div>'+
+    '<div class="info-row"><span>🧊 空调：'+s.ac+'</span><span>🪑 可坐：'+s.sit+'</span></div>'+
+    '<div class="desc">'+s.desc+'</div>'+
+    '<div class="must-try">⭐ 必试：'+s.must+'</div>'+
+    platLinks(id)+
+    '</div>';
+  window._modalOpen=true;
+  var _sy=window.pageYOffset||document.documentElement.scrollTop;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow='hidden';
+  document.body.style.position='fixed';
+  document.body.style.top='-'+_sy+'px';
+  document.body.style.width='100%';
+  document.body.dataset.scrollY=_sy;
+}
+function closeModal(){
+  window._modalOpen=false;
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.body.style.overflow='auto';
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.width='';
+  var _sy=parseInt(document.body.dataset.scrollY)||0;
+  document.body.dataset.scrollY='';
+  window.scrollTo(0,_sy);
+  if(window._resetScroll)window._resetScroll();
+}
+var pageScrolls={},currentPage='main';
+function switchPage(id,el){
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('active')});
+  if(el)el.classList.add('active');
+  var m=document.getElementById('mainContent');
+  pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
+  if(id==='main')m.innerHTML=renderRoute('main');
+  else if(id==='rain')m.innerHTML=renderRoute('rain');
+  else if(id==='dirMust')m.innerHTML=renderDir(["十字冰室","朗豪坊","妈咪鸡蛋仔","肥姐小食店","曲奇四重奏","Don Don Donki","星光大道","落日飞车 H1"],'必去清单');
+  else if(id==='dirMongkok')m.innerHTML=renderDir(["佳佳甜品","义顺牛奶公司","吃茶三千","T.O.P 商场","信和中心","兆万中心","The Forest","十八座狗仔粉"],'旺角 · 补充店铺');
+  else if(id==='dirTST')m.innerHTML=renderDir(["K11 Musea","Bakehouse","天星小轮","1881 Heritage","香港艺术馆","富豪雪糕车"],'尖沙咀 · 补充');
+  else if(id==='dirCentral')m.innerHTML=renderDir(["中环摩天轮","大馆","兆成行","Aesop 歌赋街店","兰芳园","泰昌饼家","太平山缆车"],'中环 · 上环 · 可选');
+  else if(id==='info')m.innerHTML=renderInfo();
+  currentPage=id;
+  setTimeout(function(){
+    window.scrollTo(0,pageScrolls[id]||0);
+    setTimeout(refreshAllChecks,100);
+  },50);
+  initGeo();
+}
+document.addEventListener("DOMContentLoaded",function(){
+  try{switchPage('main',document.querySelector('nav a[href="#main"]'));}catch(e){console.log("init err:",e.message)}
+});
+(function(){
+  var ls=0,mx=0,th=0,nav=null;
+  function onScroll(){
+    if(window._modalOpen)return;
+    if(!nav)nav=document.querySelector('nav');
+    if(!nav||window.innerWidth>768)return;
+    var st=window.pageYOffset||document.documentElement.scrollTop;
+    if(st===ls)return;
+    if(st>mx)mx=st;
+    ls=st;
+    var now=Date.now();
+    if(now-th<60)return;
+    th=now;
+    if(st<=20){nav.classList.remove('collapsed');mx=st}
+    else if(st>60&&st>=mx-5){nav.classList.add('collapsed')}
+    else if(st<mx-35){nav.classList.remove('collapsed');mx=st}
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window._resetScroll=function(){ls=0;mx=0};
+})();
+</script>
+</body>
+</html>
