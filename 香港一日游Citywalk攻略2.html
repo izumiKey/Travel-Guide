@@ -495,6 +495,8 @@ function s2t(str){
 }
 function linkXHS(name){return'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' 香港')+'&type=51'}
 function linkDP(name){return'https://www.dianping.com/search/keyword/341/0_'+encodeURIComponent(name)}
+function schemeXHS(name){return'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' 香港')}
+function schemeDP(name){return'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
 function linkGMaps(name){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' 香港')}
 function linkAMap(name){return'https://uri.amap.com/search?keyword='+encodeURIComponent(name+' 香港')}
 function platLinks(name){
@@ -502,8 +504,8 @@ function platLinks(name){
     '<a class="map" href="'+linkGMaps(name)+'" target="_blank">🗺 Google 地图</a>'+
     '<a class="amap" href="'+linkAMap(name)+'" target="_blank">📍 高德地图</a>'+
     '<a class="or" href="https://www.openrice.com/zh/hongkong/restaurants?what='+encodeURIComponent(s2t(name))+'" target="_blank">🔍 OpenRice</a>'+
-    '<a class="xhs" href="'+linkXHS(name)+'" target="_blank">📕 小红书</a>'+
-    '<a class="dp" href="'+linkDP(name)+'" target="_blank">⭐ 大众点评</a>'+
+    '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank">📕 小红书</a>'+
+    '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank">⭐ 大众点评</a>'+
   '</div>';
 }
 function renderRoute(k){
@@ -636,6 +638,15 @@ function switchPage(id,el){
   },50);
   initGeo();
 }
+// Deep link：手机端优先唤起小红书/大众点评 App，未唤起则 2 秒后回退网页；电脑端不拦截
+try{document.addEventListener('click',function(e){
+  if(!isMobile())return;
+  var a=e.target.closest('a');
+  if(!a||!a.dataset.scheme)return;
+  e.preventDefault();e.stopPropagation();
+  window.location=a.dataset.scheme;
+  setTimeout(function(){if(!document.hidden)window.location=a.href},2000);
+});}catch(e){console.log("click handler err:",e.message)}
 document.addEventListener("DOMContentLoaded",function(){
   try{switchPage('main',document.querySelector('nav a[href="#main"]'));}catch(e){console.log("init err:",e.message)}
 });
