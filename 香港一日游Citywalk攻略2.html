@@ -108,8 +108,6 @@ h3.shop-section::before{content:'';width:18px;height:2px;background:var(--gold);
 .platform-links a.or{background:#fff5f0;color:#c8441f;border-color:#f3cfc1}
 .platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
 .platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
-.platform-links a.map{background:var(--green-soft);color:var(--green);border-color:#c4ddd3}
-.platform-links a.amap{background:#eef3fb;color:#3b6bb8;border-color:#cddcef}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
 @media (max-width:768px){
   body{flex-direction:column}
@@ -497,12 +495,8 @@ function linkXHS(name){return'https://www.xiaohongshu.com/explore?keyword='+enco
 function linkDP(name){return'https://www.dianping.com/search/keyword/341/0_'+encodeURIComponent(name)}
 function schemeXHS(name){return'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' 香港')}
 function schemeDP(name){return'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
-function linkGMaps(name){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' 香港')}
-function linkAMap(name){return'https://uri.amap.com/search?keyword='+encodeURIComponent(name+' 香港')}
 function platLinks(name){
   return'<div class="platform-links">'+
-    '<a class="map" href="'+linkGMaps(name)+'" target="_blank">🗺 Google 地图</a>'+
-    '<a class="amap" href="'+linkAMap(name)+'" target="_blank">📍 高德地图</a>'+
     '<a class="or" href="https://www.openrice.com/zh/hongkong/restaurants?what='+encodeURIComponent(s2t(name))+'" target="_blank">🔍 OpenRice</a>'+
     '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank">📕 小红书</a>'+
     '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank">⭐ 大众点评</a>'+
@@ -511,8 +505,19 @@ function platLinks(name){
 // 深链唤起：手机端优先唤起 App，失败则回退网页；桌面端返回 true 走正常链接
 function deepLinkGo(a){
   if(!isMobile()||!a||!a.dataset.scheme)return true;
-  try{window.location=a.dataset.scheme}catch(e){}
-  setTimeout(function(){if(!document.hidden)window.location=a.href},1200);
+  var scheme=a.dataset.scheme,w=null,hid=false;
+  var onVis=function(){if(document.hidden)hid=true};
+  document.addEventListener('visibilitychange',onVis);
+  // 优先新窗口唤起 App：原页面不被替换，从 App 回来无需按返回
+  try{w=window.open(scheme,'_blank')}catch(e){}
+  // 浏览器拦截弹窗时，退回原地跳转
+  if(!w){try{window.location=scheme}catch(e){}}
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',onVis);
+    if(hid||document.hidden)return;
+    try{if(w)w.close()}catch(e){}
+    window.location=a.href;
+  },1200);
   return false;
 }
 document.addEventListener('click',function(e){
