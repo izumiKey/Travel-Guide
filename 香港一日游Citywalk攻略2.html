@@ -493,7 +493,7 @@ function s2t(str){
   var m={"馆":"館","点":"點","饭":"飯","记":"記","园":"園","楼":"樓","鱼":"魚","鸡":"雞","虾":"蝦","贝":"貝","车":"車","马":"馬","风":"風","电":"電","气":"氣","门":"門","国":"國","关":"關","汇":"匯","会":"會","东":"東","岛":"島","龙":"龍","云":"雲","达":"達","尔":"爾","亚":"亞","华":"華","万":"萬","宝":"寶","广":"廣","庙":"廟","庄":"莊","开":"開","张":"張","肠":"腸","面":"麵","头":"頭","发":"發","热":"熱","汤":"湯","饮":"飲","杂":"雜","货":"貨","买":"買","卖":"賣","铺":"鋪","饼":"餅","饺":"餃","烧":"燒","鸭":"鴨","鹅":"鵝","猪":"豬","药":"藥","医":"醫","厅":"廳","厨":"廚","卫":"衛","冻":"凍","卤":"滷","酱":"醬","盐":"鹽","鲜":"鮮","干":"乾","软":"軟","坚":"堅","丝":"絲","线":"線","红":"紅","绿":"綠","蓝":"藍","黄":"黃","艺":"藝","术":"術","设":"設","计":"計","览":"覽","画":"畫","书":"書","乐":"樂","声":"聲","体":"體","旧":"舊","历":"曆","罗":"羅","汉":"漢","斋":"齋","禅":"禪","湾":"灣","环":"環","维":"維","深":"深","旺":"旺","尖":"尖","锣":"鑼","尼":"尼","离":"離","邮":"郵","银":"銀","前":"前","后":"後","坊":"坊","家":"家"};
   return str.split("").map(function(ch){return m[ch]||ch}).join("");
 }
-function linkXHS(name){return'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' 香港')+'&type=51'}
+function linkXHS(name){return'https://www.xiaohongshu.com/explore?keyword='+encodeURIComponent(name+' 香港')}
 function linkDP(name){return'https://www.dianping.com/search/keyword/341/0_'+encodeURIComponent(name)}
 function schemeXHS(name){return'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' 香港')}
 function schemeDP(name){return'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
@@ -508,6 +508,18 @@ function platLinks(name){
     '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank">⭐ 大众点评</a>'+
   '</div>';
 }
+// 深链唤起：手机端优先唤起 App，失败则回退网页；桌面端返回 true 走正常链接
+function deepLinkGo(a){
+  if(!isMobile()||!a||!a.dataset.scheme)return true;
+  try{window.location=a.dataset.scheme}catch(e){}
+  setTimeout(function(){if(!document.hidden)window.location=a.href},1200);
+  return false;
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a');
+  if(!a||!a.dataset.scheme)return;
+  if(!deepLinkGo(a)){e.preventDefault();e.stopPropagation();}
+});
 function renderRoute(k){
   var r=routes[k],h='';
   h+='<div class="page-head"><p class="kicker">HONG KONG · 2026.08.20</p><h1>'+r.title+'</h1><p class="sub">'+r.sub+'</p></div>';
@@ -545,7 +557,12 @@ function renderDir(list,title){
       var s=shops[id],d=getDist(id);
       h+='<div class="card'+(checklist[id]?' checked':'')+'" data-shop="'+id+'" onclick="openModal(\''+id+'\')">';
       h+='<span class="dist-badge dist-badge-dynamic" data-shop="'+id+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
-      h+='<div class="name">'+id+' <span class="tag tag-'+s.tag+'">'+s.cuisine+'</span></div>';
+      h+='<div class="name">'+id+' <span class="tag tag-'+s.tag+'">'+s.cuisine+'</span>'+
+         '<span class="card-links">'+
+         '<a class="or" href="https://www.openrice.com/zh/hongkong/restaurants?what='+encodeURIComponent(s2t(id))+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)" title="OpenRice">🍽</a>'+
+         '<a class="xhs" href="'+linkXHS(id)+'" data-scheme="'+schemeXHS(id)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)" title="小红书">📕</a>'+
+         '<a class="dp" href="'+linkDP(id)+'" data-scheme="'+schemeDP(id)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)" title="大众点评">⭐</a>'+
+         '</span></div>';
       h+='<div class="meta"><span>📍 '+s.addr+'</span><span>💰 '+s.price+'</span><span>🧊 '+s.ac+'</span></div>';
       h+='<div class="short">'+s.desc.substring(0,72)+'…</div></div>';
     });
@@ -638,15 +655,6 @@ function switchPage(id,el){
   },50);
   initGeo();
 }
-// Deep link：手机端优先唤起小红书/大众点评 App，未唤起则 2 秒后回退网页；电脑端不拦截
-try{document.addEventListener('click',function(e){
-  if(!isMobile())return;
-  var a=e.target.closest('a');
-  if(!a||!a.dataset.scheme)return;
-  e.preventDefault();e.stopPropagation();
-  window.location=a.dataset.scheme;
-  setTimeout(function(){if(!document.hidden)window.location=a.href},2000);
-});}catch(e){console.log("click handler err:",e.message)}
 document.addEventListener("DOMContentLoaded",function(){
   try{switchPage('main',document.querySelector('nav a[href="#main"]'));}catch(e){console.log("init err:",e.message)}
 });
