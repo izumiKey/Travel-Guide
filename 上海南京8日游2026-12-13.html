@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上海 · 南京 8日游 | 2026.12.13–12.20</title>
+<style>
+:root{
+  --bg:#f6f3ed; --card:#fffdf8; --ink:#23272e; --muted:#8f887d; --line:#e6dfd2;
+  --accent:#b3472f; --accent-deep:#8f3724; --accent-soft:#f6e7e1;
+  --green:#2f6d5a; --green-soft:#e3efe9;
+  --gold:#a97f34; --gold-soft:#f6ecd8;
+  --nav-bg:#1c2126; --nav-ink:#9aa0a6;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(35,39,46,.05),0 10px 28px rgba(35,39,46,.07);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;display:flex;min-height:100vh}
+nav{width:236px;background:var(--nav-bg);color:var(--nav-ink);position:fixed;top:0;left:0;height:100vh;padding:26px 0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+nav .logo{padding:0 22px 20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+nav .kicker{font-size:10px;letter-spacing:2.4px;color:var(--gold);font-weight:700}
+nav .brand{font-family:var(--serif);font-size:19px;color:#f2ede4;font-weight:700;margin-top:4px;letter-spacing:.5px}
+nav .date{font-size:11px;color:#7d8388;margin-top:3px;letter-spacing:.6px}
+nav .section{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#5f666c;padding:16px 22px 6px;font-weight:700}
+nav a{display:block;padding:8px 22px;color:#a7adb3;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.15s}
+nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
+nav a.active{color:#fff;border-left-color:var(--gold);background:rgba(255,255,255,.07)}
+nav .hint{padding:16px 22px;font-size:11px;color:#6d7479;line-height:1.6;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}
+nav .hint b{color:var(--gold)}
+main{margin-left:236px;flex:1;padding:36px 44px 80px;max-width:1000px}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:6px}
+.page-head h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.5px;line-height:1.25}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.progress-wrap{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:20px;box-shadow:var(--shadow)}
+.progress-wrap .label{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600}
+.progress-wrap .bar{flex:1;height:7px;background:#eee8dc;border-radius:4px;overflow:hidden}
+.progress-wrap .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:4px;transition:width .35s ease}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--line),#ded5c4);border-radius:1px}
+.tl-item{position:relative;margin-bottom:12px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.tl-item.clickable{border-left:3px solid var(--accent);cursor:pointer;transition:.15s}
+.tl-item.clickable:hover{transform:translateX(2px)}
+.tl-item.plain{border-left:3px solid #ddd4c4}
+.tl-item .time{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.tl-item .what{font-weight:600;font-size:14.5px;margin-top:1px}
+.tl-item .detail{font-size:12.5px;color:#6b6459;margin-top:3px;line-height:1.55}
+.tl-item.section-header{background:transparent;border:none;box-shadow:none;padding:18px 0 6px 0;margin-bottom:4px}
+.tl-item.section-header .what{font-family:var(--serif);font-size:16px;color:var(--accent-deep);letter-spacing:.5px}
+.tl-item.section-header .detail{color:var(--muted);font-size:12px;margin-top:1px}
+.tl-item.transit{padding:9px 14px;background:#f2efe7;border-style:dashed;box-shadow:none}
+.tl-item.transit .what{font-weight:500;font-size:13.5px;color:#5d574d}
+.tl-item.transit .detail{font-size:12px;color:#87806f}
+.tl-dot{position:absolute;left:-26px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);cursor:pointer;z-index:2;transition:.15s}
+.tl-dot.checked{background:var(--accent)}
+.tl-dot.checked::after{content:'✓';position:absolute;left:1px;top:-3px;font-size:10px;color:#fff}
+.tl-item.checked{opacity:.48}
+.tl-item.checked:hover{opacity:.72}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;cursor:pointer;box-shadow:var(--shadow);transition:.15s;border-top:3px solid var(--accent)}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(35,39,46,.1)}
+.card.checked{opacity:.45}
+.card .name{font-weight:700;font-size:14.5px;padding-right:52px}
+.card .short{font-size:12px;color:#6b6459;margin-top:6px;line-height:1.55}
+.card .meta{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:9px;font-weight:700;margin-left:4px;vertical-align:1px}
+.tag-food{background:var(--accent-soft);color:var(--accent)}
+.tag-cafe{background:#f0effc;color:#6c5ce7}
+.tag-shop{background:var(--green-soft);color:var(--green)}
+.tag-spot{background:var(--gold-soft);color:var(--gold)}
+.card-links{display:inline-flex;gap:3px;margin-left:6px}
+.card-links a{font-size:10px;padding:1px 5px;border-radius:8px;text-decoration:none;opacity:.65;background:#f0ece2}
+.card-links a:hover{opacity:1}
+.dist-badge{position:absolute;top:11px;right:12px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-soft);color:var(--green)}
+.dist-badge.far{background:#f5f0ff;color:#7c4dff}
+.info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.info-card h3{font-family:var(--serif);font-size:17px;margin-bottom:10px;color:var(--accent-deep)}
+.info-card p,.info-card li{font-size:13px;line-height:1.85;color:#4c463f}
+.info-card ul{padding-left:18px}
+.info-card b{color:var(--ink)}
+.warn{background:#fdf3ec;border:1px solid #f0d8c8;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.8;color:#7a4a2e}
+.warn b{color:var(--accent-deep)}
+.loc-btn{margin:4px 6px 4px 0;padding:7px 14px;border:1px solid var(--line);border-radius:16px;background:#faf7f0;cursor:pointer;font-size:12px;color:#5d574d}
+.loc-btn:hover{background:#f2ede2}
+.loc-btn.reset{border-color:#f0c8c0;background:#fff5f2;color:var(--accent)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,18,16,.5);z-index:999;justify-content:center;align-items:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;max-width:580px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal .body{padding:22px 26px 26px}
+.modal .close{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1}
+.modal h3{font-family:var(--serif);font-size:21px;margin-bottom:8px}
+.modal .info-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0}
+.modal .desc{font-size:13.5px;margin:12px 0;color:#4c463f;line-height:1.75}
+.modal .must-try{font-size:13px;color:var(--accent);font-weight:600;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:10px 0 4px}
+.modal-check{display:inline-block;width:20px;height:20px;line-height:18px;text-align:center;border-radius:50%;border:2px solid #ccc;cursor:pointer;font-size:11px;margin-right:8px;vertical-align:2px;color:transparent}
+.modal-check.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+.platform-links{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.platform-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid transparent}
+.platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
+.platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+@media (max-width:768px){
+  body{flex-direction:column}
+  nav{position:sticky;top:0;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;padding:8px 10px;gap:2px;overflow-x:auto;overflow-y:hidden;max-height:190px;box-shadow:0 2px 8px rgba(0,0,0,.18);align-items:center}
+  nav .logo,nav .section,nav .hint{display:none}
+  nav a{padding:6px 11px;font-size:12px;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;border-radius:6px}
+  nav a.active{border-left:none;border-bottom-color:var(--gold)}
+  nav.collapsed{max-height:38px;padding:4px 10px;flex-wrap:nowrap;overflow:hidden}
+  nav.collapsed a{display:none}
+  nav.collapsed a.active{display:inline-block;font-size:12px;padding:3px 10px}
+  nav.collapsed::after{content:' ▾ 展开';font-size:11px;color:var(--gold);padding:3px 6px;white-space:nowrap;flex-shrink:0}
+  main{margin-left:0;padding:22px 15px 60px}
+  .page-head h1{font-size:23px}
+  .timeline{padding-left:26px}
+  .tl-dot{left:-25px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="kicker">SHANGHAI · NANJING</div>
+    <div class="brand">上海 · 南京 8日游</div>
+    <div class="date">2026.12.13 — 12.20</div>
+  </div>
+  <div class="section">行程</div>
+  <a href="#d1" class="active" onclick="switchPage('d1',this)">D1 · 抵达上海</a>
+  <a href="#d2" onclick="switchPage('d2',this)">D2 · 上博东馆 · 二次元</a>
+  <a href="#d3" onclick="switchPage('d3',this)">D3 · 迪士尼</a>
+  <a href="#d4" onclick="switchPage('d4',this)">D4 · 豫园 · 梧桐区</a>
+  <a href="#d5" onclick="switchPage('d5',this)">D5 · 转南京 · 南博</a>
+  <a href="#d6" onclick="switchPage('d6',this)">D6 · 红山动物园</a>
+  <a href="#d7" onclick="switchPage('d7',this)">D7 · 六朝 · 颐和路</a>
+  <a href="#d8" onclick="switchPage('d8',this)">D8 · 吃早餐 · 返程</a>
+  <div class="section">店铺目录</div>
+  <a href="#dirShEat" onclick="switchPage('dirShEat',this)">上海 · 必吃</a>
+  <a href="#dirShPlay" onclick="switchPage('dirShPlay',this)">上海 · 逛玩</a>
+  <a href="#dirNjEat" onclick="switchPage('dirNjEat',this)">南京 · 必吃</a>
+  <a href="#dirNjPlay" onclick="switchPage('dirNjPlay',this)">南京 · 逛玩</a>
+  <div class="section">实用信息</div>
+  <a href="#info" onclick="switchPage('info',this)">交通 · 预约 · 预算</a>
+  <div class="hint"><b>提示</b>：点时间线上的圆点可标记完成，进度自动保存。灰色虚线是交通段。</div>
+</nav>
+<main id="mainContent"></main>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<script>
+window.onerror=function(m,s,l,c,e){console.log("ERR:",m,"@line",l);return false};
+const shops = {
+  "上海迪士尼乐园":{tag:"spot",cuisine:"主题乐园",addr:"浦东新区川沙新镇黄赵路310号",time:"8:30–20:30（以官方为准）",price:"¥475–539",ac:"⚠️",sit:"⚠️",desc:"此行主菜。12 月是圣诞季，园区有圣诞装饰；周二属淡季档，人比周末少很多。建议 8:30 开园就进，先刷热门项目，午后避风休息，晚上看城堡烟花。",must:"创极速光轮·加勒比海盗·七个小矮人矿山车·夜间烟花秀",lat:31.1440,lng:121.6570,c:1},
+  "上海博物馆东馆":{tag:"spot",cuisine:"博物馆",addr:"浦东新区世纪大道1952号",time:"10:00–18:00（周二闭馆）",price:"免费",ac:"✅",sit:"✅",desc:"上海博物馆本体，青铜、陶瓷、玉器、书法、绘画等 20 个常设展厅全在这里。大克鼎、晋侯苏钟、汝窑青釉盘都在。玻璃和打光国内顶尖，2025 年位列全球艺术博物馆访问量第 8。",must:"大克鼎·晋侯苏钟·汝窑青釉盘·中国古代青铜馆",lat:31.2288,lng:121.5468,c:1},
+  "豫园":{tag:"spot",cuisine:"古典园林",addr:"黄浦区安仁街218号",time:"9:00–16:30",price:"¥40",ac:"❌",sit:"✅",desc:"明代江南园林，玉玲珑、九曲桥、湖心亭。冬天游客少，反而适合慢慢走。出园就是豫园商城和城隍庙，商圈商业化重，但老城厢弄堂里还有真市井。",must:"玉玲珑·九曲桥·湖心亭",lat:31.2270,lng:121.4920,c:1},
+  "外滩":{tag:"spot",cuisine:"江景街区",addr:"黄浦区中山东一路",time:"24小时",price:"免费",ac:"❌",sit:"❌",desc:"万国建筑群沿江一字排开，对岸是陆家嘴。夜景是上海的招牌，建议晚饭后从南京东路走过来，沿江走一段再回。",must:"万国建筑群·对岸陆家嘴夜景·外白渡桥",lat:31.2397,lng:121.4900,c:1},
+  "百联ZX创趣场":{tag:"shop",cuisine:"二次元综合体",addr:"黄浦区南京东路340-372号（南京东路站1号口）",time:"10:00–22:00",price:"丰俭由人",ac:"✅",sit:"⚠️",desc:"国内首座全业态垂直二次元商业体，俗称「中国秋叶原」。6 层 40 多个品牌：L1 万代魂海外首店、SEGA 全球旗舰、Aniplex；L5 animate 上海旗舰、GSC；L6 同人/卡牌/COS 妆造。",must:"万代魂·animate·SEGA·同人卡牌层",lat:31.2372,lng:121.4832,c:1},
+  "武康路·安福路":{tag:"spot",cuisine:"梧桐区 citywalk",addr:"徐汇区武康路—安福路—愚园路",time:"全天",price:"免费",ac:"❌",sit:"⚠️",desc:"上海最有味道的一段马路。武康大楼是起点，沿安福路向东，咖啡店、买手店、老洋房，一路可以走到愚园路再到静安寺。全程约 2.5–3 公里，走不动随时打车。",must:"武康大楼·安福路咖啡·愚园路老洋房",lat:31.2050,lng:121.4380,c:1},
+  "上海动物园":{tag:"spot",cuisine:"动物园",addr:"长宁区虹桥路2381号（10号线上海动物园站）",time:"8:00–16:30（冬季）",price:"¥40",ac:"❌",sit:"✅",desc:"老上海叫「西郊公园」，74 公顷，全平地。有大熊猫「星光」「和风」、金丝猴、华南虎、扬子鳄，还有 1972 年的复古金鱼廊。树大林密，适合慢慢逛半天。",must:"熊猫岭·金鱼廊·天鹅湖·火烈鸟",lat:31.1965,lng:121.3600,c:1},
+  "田子坊":{tag:"spot",cuisine:"弄堂创意区",addr:"黄浦区泰康路210弄",time:"约10:00–22:00",price:"免费",ac:"⚠️",sit:"✅",desc:"石库门弄堂改造的小店区，巷子窄、店铺密。商业化程度高，但弄堂结构本身还是老上海的。适合顺路逛 40 分钟，不必专程。",must:"弄堂小店·文创杂货",lat:31.2100,lng:121.4680,c:1},
+  "思南公馆":{tag:"spot",cuisine:"老洋房街区",addr:"黄浦区复兴中路517号",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"成片的花园洋房，梧桐树荫下很安静，比田子坊清静得多。适合坐下来喝杯咖啡，看老房子。",must:"花园洋房·思南书局",lat:31.2130,lng:121.4700,c:1},
+  "多伦路文化名人街":{tag:"spot",cuisine:"老街区",addr:"虹口区多伦路",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"鲁迅、茅盾当年活动的地方，石库门和西式建筑混在一起。和山阴路早餐顺路，逛 40 分钟刚好。",must:"老建筑·旧书店·鲁迅足迹",lat:31.2630,lng:121.4800,c:1},
+  "大壶春（云南南路）":{tag:"food",cuisine:"生煎",addr:"黄浦区云南南路89号",time:"6:30–20:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"1932 年开的干煎「清水生煎」鼻祖，皮厚底脆、汤汁少，是老上海那口。配一碗咖喱牛肉汤，就是标准吃法。",must:"鲜肉生煎·咖喱牛肉汤",lat:31.2290,lng:121.4830,c:1},
+  "鲜得来（云南南路）":{tag:"food",cuisine:"排骨年糕",addr:"黄浦区云南南路46号",time:"9:00–21:00",price:"¥25–40",ac:"✅",sit:"✅",desc:"排骨年糕的老字号，炸猪排配软糯年糕，浇辣酱油。和大壶春在同一条街上，一顿解决两样。",must:"排骨年糕·辣酱油",lat:31.2295,lng:121.4835,c:1},
+  "莱莱小笼":{tag:"food",cuisine:"小笼",addr:"黄浦区天津路506号",time:"7:00–20:00",price:"¥30–50",ac:"✅",sit:"✅",desc:"本地人吃小笼的地方，皮薄汤足，鲜肉和蟹粉都稳。比南翔馒头店实在，早上 8 点前去不用排队。",must:"鲜肉小笼·蟹粉小笼",lat:31.2360,lng:121.4830,c:1},
+  "金强牛肉面（长寿路店）":{tag:"food",cuisine:"兰州牛肉面",addr:"普陀区长寿路1118号星方汇1楼",time:"24小时",price:"¥13–40",ac:"✅",sit:"✅",desc:"兰州开了 30 多年的老店，2024 年进上海，24 小时营业。点法：荞麦棱拌面 + 现切牛腱子肉，辣子是灵魂。人均 37 能吃很饱。",must:"荞麦棱拌面·现切牛腱子·荷包蛋",lat:31.2450,lng:121.4230,c:1},
+  "人和馆·静安寺店":{tag:"food",cuisine:"本帮菜",addr:"静安区愚园路142号（静安寺站2号口190米）",time:"11:00–14:00 / 17:00–21:30",price:"¥160–200",ac:"✅",sit:"✅",desc:"米其林一星本帮菜，浓油赤酱，复古老上海装潢。口味偏甜、分量偏小。招牌菜常售罄，务必提前订位——周末能排到马路上。",must:"金牌红烧肉·蟹粉捞饭·油爆元宝虾·响油鳝丝",lat:31.2245,lng:121.4450,c:1},
+  "味香斋":{tag:"food",cuisine:"本帮面",addr:"黄浦区雁荡路14号",time:"6:30–21:00",price:"¥25–40",ac:"✅",sit:"✅",desc:"上海麻酱面天花板，芝麻酱拌面配小牛汤，再来一块炸猪排蘸辣酱油。人均三十几块，本地人从小吃到大。",must:"麻酱面·小牛汤·炸猪排",lat:31.2200,lng:121.4680,c:1},
+  "小陶面馆":{tag:"food",cuisine:"葱油拌面",addr:"黄浦区嘉善路222号",time:"约6:30–20:00",price:"¥20–35",ac:"⚠️",sit:"✅",desc:"你记得没错，葱油拌面是上海人的日常。这家的葱油拌面和辣肉面都是「浓油赤酱」本帮路数，浇头现炒。",must:"葱油拌面·辣肉面",lat:31.2120,lng:121.4600,c:1},
+  "光头生煎（山阴路）":{tag:"food",cuisine:"生煎",addr:"虹口区山阴路",time:"早市为主",price:"¥10–25",ac:"❌",sit:"⚠️",desc:"街坊老店，老上海地道口味。和万寿斋在同一条山阴路上，早餐一次吃两家刚好。",must:"鲜肉生煎",lat:31.2700,lng:121.4800,c:1},
+  "万寿斋":{tag:"food",cuisine:"小笼",addr:"虹口区山阴路123号",time:"6:30–19:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"老牌平价小笼，山阴路街坊店，皮薄馅足。",must:"鲜肉小笼·三鲜大馄饨",lat:31.2702,lng:121.4802,c:1},
+  "红山森林动物园":{tag:"spot",cuisine:"动物园",addr:"鼓楼区和燕路168号（1号线红山动物园站）",time:"8:30–16:30",price:"¥70",ac:"❌",sit:"✅",desc:"国内动物福利标杆，率先取消动物表演和商业投喂。冈瓦纳展区有 12 米高「树冠层之旅」空中通廊；唐家河展区以四川保护区为原型。园区依山而建，有坡，建议 8:30 开园就进、中午前撤。",must:"冈瓦纳·唐家河·中国猫科馆·文创店",lat:32.0900,lng:118.7800,c:9},
+  "南京博物院":{tag:"spot",cuisine:"博物馆",addr:"玄武区中山东路321号（2号线明故宫站1号口）",time:"9:00–17:00（周一闭馆）",price:"免费（需预约）",ac:"✅",sit:"✅",desc:"国家一级馆，藏品 43 万余件。金缕玉衣全长 1.8 米、2000 多片玉片金丝编缀，是国内最完整的一件；西汉金兽 9100 克纯金。B1 民国馆 1:1 复刻民国老街，下午 2 点老茶馆有免费昆曲/白局。",must:"金缕玉衣·西汉金兽·竹林七贤砖画·民国馆",lat:32.0430,lng:118.8200,c:9},
+  "六朝博物馆":{tag:"spot",cuisine:"博物馆",addr:"玄武区长江路302号",time:"9:00–17:00（周一闭馆）",price:"¥30",ac:"✅",sit:"✅",desc:"贝建中团队设计，光影和竹影的空间本身就是展品。专展六朝文物，人少安静，和总统府一墙之隔。",must:"六朝青瓷·瓦当·光影中庭",lat:32.0430,lng:118.7880,c:9},
+  "总统府":{tag:"spot",cuisine:"近代史遗址",addr:"玄武区长江路292号",time:"8:30–17:00（周一闭馆）",price:"¥35",ac:"⚠️",sit:"✅",desc:"六百年建筑群，从明朝汉王府到民国总统府。逛完 2–3 小时，和六朝博物馆连着排正好。",must:"子超楼·煦园·史料陈列",lat:32.0430,lng:118.7900,c:9},
+  "明城墙·台城段":{tag:"spot",cuisine:"古城墙",addr:"玄武区玄武湖南侧",time:"8:30–17:00",price:"¥30",ac:"❌",sit:"❌",desc:"可以真的走上城墙走一段，一边是玄武湖一边是城。冬天风大，穿暖一点。",must:"台城城墙·玄武湖全景",lat:32.0580,lng:118.7950,c:9},
+  "玄武湖":{tag:"spot",cuisine:"城市湖泊",addr:"玄武区玄武巷1号",time:"6:00–21:00",price:"免费",ac:"❌",sit:"✅",desc:"免费环湖，五洲相连。从台城下来顺着湖边走一段就行，不用走完整圈。",must:"环湖步道·五洲",lat:32.0700,lng:118.7900,c:9},
+  "颐和路公馆区":{tag:"spot",cuisine:"民国街区",addr:"鼓楼区颐和路",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"两百多栋民国公馆，梧桐夹道，比任何商业街都安静。南京最舒服的一段 citywalk。",must:"颐和路梧桐·公馆建筑",lat:32.0670,lng:118.7650,c:9},
+  "先锋书店（五台山总店）":{tag:"shop",cuisine:"书店",addr:"鼓楼区广州路173号",time:"10:00–22:00",price:"免费",ac:"✅",sit:"✅",desc:"地下车库改造的书店，巨大十字架和斜坡书墙，南京文化地标。",must:"斜坡书墙·文创区",lat:32.0500,lng:118.7700,c:9},
+  "老门东":{tag:"spot",cuisine:"历史街区",addr:"秦淮区剪子巷",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"比夫子庙清净得多的老街区，青砖小巷、马头墙。吃的集中：蒋有记锅贴、左师傅梅花糕、小郑酥烧饼都在这。",must:"蒋有记锅贴·梅花糕·鸭油酥烧饼",lat:32.0140,lng:118.7890,c:9},
+  "项记面馆（明瓦廊）":{tag:"food",cuisine:"皮肚面",addr:"秦淮区明瓦廊",time:"约7:00–20:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"南京皮肚面的代表之一。炸猪皮吸满汤汁，辣油是灵魂，本地人中午一碗。",must:"皮肚面·加辣油·加个蛋",lat:32.0400,lng:118.7800,c:9},
+  "小潘记鸭血粉丝":{tag:"food",cuisine:"鸭血粉丝汤",addr:"玄武区红庙",time:"约7:00–21:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"开了二十多年的老店，老鸭吊汤，鸭肝嫩。加一份锅巴泡汤里最地道。",must:"鸭血粉丝汤·加锅巴",lat:32.0520,lng:118.7830,c:9},
+  "蒋有记（老门东）":{tag:"food",cuisine:"牛肉锅贴",addr:"秦淮区老门东",time:"约10:00–21:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"非遗牛肉锅贴，皮脆爆汁，牛肉馅里掺皮冻。老门东逛累了坐下来吃一盘。",must:"牛肉锅贴·牛肉汤",lat:32.0145,lng:118.7895,c:9},
+  "左师傅梅花糕":{tag:"food",cuisine:"梅花糕",addr:"秦淮区老门东/马台街",time:"约10:00–20:00",price:"¥8–15",ac:"❌",sit:"❌",desc:"现做梅花糕，豆沙馅烫嘴，边走边吃。",must:"豆沙梅花糕",lat:32.0150,lng:118.7900,c:9},
+  "芳婆糕团店":{tag:"food",cuisine:"南京甜品",addr:"秦淮区王府大街",time:"约6:30–19:00",price:"¥10–20",ac:"⚠️",sit:"⚠️",desc:"糖芋苗、赤豆元宵、糕团，甜度适中，本地人从小吃到大。",must:"桂花糖芋苗·赤豆元宵",lat:32.0400,lng:118.7730,c:9},
+  "李记清真馆":{tag:"food",cuisine:"牛肉锅贴",addr:"秦淮区评事街/打钉巷",time:"约6:00–20:00",price:"¥20–40",ac:"⚠️",sit:"✅",desc:"南京锅贴的另一座山。皮脆到掉渣，牛肉掺皮冻一咬爆汁，配牛杂汤。热门时段排长队，错峰去（10 点前或下午 3 点后）。",must:"牛肉锅贴·牛杂汤",lat:32.0280,lng:118.7830,c:9},
+  "章云板鸭（升州路）":{tag:"food",cuisine:"盐水鸭",addr:"秦淮区升州路",time:"约8:00–19:00",price:"¥30–60",ac:"❌",sit:"❌",desc:"百年老字号。买现切散装，别买景区真空装。半只盐水鸭带走，路上当零食。",must:"盐水鸭·烤鸭",lat:32.0250,lng:118.7850,c:9}
+};
+
+const routes = {
+  d1:{title:"D1 · 抵达上海",sub:"12/13 周日 ｜ 高铁到上海 → 人民广场 → 云南南路 → 外滩",items:[
+    {w:"🚄 出发",d:"惠州北 10:05 → 上海南 17:20（G3068，约 7h15）；广州出发走广州南→上海虹桥，约 7h",tr:1},
+    {w:"🚇 上海南站 → 人民广场",d:"地铁 1 号线 6 站，约 18 分钟",tr:1},
+    {t:"17:45",w:"🏨 办理入住",d:"人民广场·南京东路区域，放下行李轻装出门"},
+    {t:"18:30",w:"🥟 云南南路小吃街",d:"步行约 10 分钟。大壶春生煎 + 鲜得来排骨年糕，一次吃两样",shop:"大壶春（云南南路）"},
+    {t:"19:20",w:"🍖 鲜得来",d:"就在同一条街上，排骨年糕配辣酱油",shop:"鲜得来（云南南路）"},
+    {t:"20:00",w:"🌃 外滩夜景",d:"从云南南路沿南京东路向东步行约 20 分钟，万国建筑群 + 对岸陆家嘴",shop:"外滩"},
+    {t:"21:30",w:"🚇 回酒店",d:"地铁 2/10 号线南京东路站回去，早点休息",tr:1}
+  ]},
+  d2:{title:"D2 · 上博东馆 · 二次元",sub:"12/14 周一 ｜ 早茶小笼 → 上海博物馆东馆 → 百联ZX → 金强牛肉面",items:[
+    {t:"08:30",w:"🥟 莱莱小笼",d:"步行约 8 分钟到天津路。鲜肉 + 蟹粉各一笼，8 点前去不用排队",shop:"莱莱小笼"},
+    {t:"09:40",w:"🚇 前往上博东馆",d:"南京东路站 2 号线 → 上海科技馆站，4 站约 10 分钟",tr:1},
+    {t:"10:00",w:"🏛️ 上海博物馆东馆",d:"10:00 才开馆，别来早了。青铜馆是重点，看到 13:30 左右",shop:"上海博物馆东馆"},
+    {t:"13:30",w:"🍜 午餐 · 回南京东路",d:"2 号线 4 站回南京东路，附近随便吃一口",tr:1},
+    {t:"15:00",w:"🎮 百联ZX创趣场",d:"南京东路 340 号，就在步行街上。6 层谷子/手办，L5 animate 和 L1 万代魂别错过",shop:"百联ZX创趣场"},
+    {t:"17:30",w:"🚇 前往长寿路",d:"2 号线南京东路→静安寺 2 站，换 7 号线→长寿路 2 站，约 20 分钟",tr:1},
+    {t:"18:15",w:"🍜 金强牛肉面",d:"荞麦棱拌面 + 现切牛腱子，24 小时营业，人均 37",shop:"金强牛肉面（长寿路店）"},
+    {t:"20:00",w:"🚇 回酒店",d:"7 号线→静安寺，换 2 号线→人民广场",tr:1}
+  ]},
+  d3:{title:"D3 · 迪士尼",sub:"12/15 周二 ｜ 全天 ｜ 淡季档，只看这一晚烟花",items:[
+    {t:"07:30",w:"🚕 出发去迪士尼",d:"建议打车，约 40–50 分钟 ¥100，省体力。地铁要 8 号线→东方体育中心→11 号线，55–65 分钟",tr:1},
+    {t:"08:30",w:"🎢 开园进园",d:"先冲创极速光轮和加勒比海盗，上午人最少",shop:"上海迪士尼乐园"},
+    {t:"12:30",w:"🍱 园内午餐 + 休息",d:"找个室内餐厅坐一会儿，12 月室外冷",tr:1},
+    {t:"14:00",w:"🎠 下午场",d:"巡游 + 剩余项目，走不动就坐下看表演"},
+    {t:"18:00",w:"🍽️ 晚餐",d:"园内解决，别出园",tr:1},
+    {t:"20:00",w:"🎆 城堡烟花",d:"夜间演出，提前 40 分钟去占位置",shop:"上海迪士尼乐园"},
+    {t:"21:00",w:"🚕 返程",d:"打车回酒店，约 45 分钟；或 11 号线→8 号线",tr:1}
+  ]},
+  d4:{title:"D4 · 豫园 · 梧桐区",sub:"12/16 周三 ｜ 豫园园林 → 老城厢 → 梧桐区 citywalk → 人和馆",items:[
+    {t:"08:30",w:"🥟 老城厢早餐",d:"酒店附近或豫园周边吃一口",tr:1},
+    {t:"09:00",w:"🏯 豫园",d:"明代园林，玉玲珑、九曲桥。早上人少，逛到 11 点",shop:"豫园"},
+    {t:"11:00",w:"🛍️ 豫园商城 · 城隍庙",d:"商圈商业化重，逛逛就好，别在这儿吃贵的",tr:1},
+    {t:"12:30",w:"🍜 午餐",d:"老城厢附近解决",tr:1},
+    {t:"13:30",w:"🚇 前往武康路",d:"10 号线豫园→交通大学 5 站，约 13 分钟",tr:1},
+    {t:"14:00",w:"🚶 梧桐区 citywalk",d:"武康大楼 → 安福路 → 愚园路，一路向东走到静安寺，约 2.5–3 公里。走不动随时打车（这天可整段删掉）",shop:"武康路·安福路"},
+    {t:"17:30",w:"🍽️ 人和馆·静安寺店",d:"愚园路 142 号，citywalk 终点就是。米其林一星本帮菜，务必提前订位",shop:"人和馆·静安寺店"},
+    {t:"19:30",w:"🚇 回酒店",d:"2 号线静安寺→人民广场 1 站",tr:1}
+  ]},
+  d5:{title:"D5 · 转南京 · 南博",sub:"12/17 周四 ｜ 高铁去南京 → 皮肚面 → 南京博物院 → 老门东",items:[
+    {t:"08:20",w:"🚇 前往上海站",d:"1 号线人民广场→上海站 3 站，约 10 分钟",tr:1},
+    {t:"09:00",w:"🚄 上海 → 南京南",d:"高铁约 1h20，10:20 到",tr:1},
+    {t:"10:40",w:"🚇 到新街口存行李",d:"1 号线南京南站→新街口，约 20 分钟。酒店先寄存",tr:1},
+    {t:"11:30",w:"🍜 项记面馆",d:"步行到明瓦廊，皮肚面加辣油加个蛋",shop:"项记面馆（明瓦廊）"},
+    {t:"12:40",w:"🚇 前往南京博物院",d:"2 号线新街口→明故宫 2 站，1 号口出步行 300 米",tr:1},
+    {t:"13:00",w:"🏛️ 南京博物院",d:"下午场 12:00–16:00 入馆。先看历史馆金缕玉衣、金兽，再去 B1 民国馆",shop:"南京博物院"},
+    {t:"16:30",w:"🚇 前往老门东",d:"2 号线明故宫→大行宫，换 3 号线→武定门，步行 10 分钟",tr:1},
+    {t:"17:30",w:"🥟 老门东逛吃",d:"蒋有记锅贴 + 左师傅梅花糕 + 小郑酥烧饼",shop:"蒋有记（老门东）"},
+    {t:"20:00",w:"🚇 回酒店",d:"3 号线武定门→大行宫，换 2 号线→新街口",tr:1}
+  ]},
+  d6:{title:"D6 · 红山动物园",sub:"12/18 周五 ｜ 避开周末 ｜ 红山 → 鸭血粉丝 → 明城墙 · 玄武湖",items:[
+    {t:"08:10",w:"🚇 前往红山",d:"1 号线新街口→红山动物园 4 站，约 12 分钟",tr:1},
+    {t:"08:30",w:"🦁 红山森林动物园",d:"开园就进，动物最活跃。重点冈瓦纳、唐家河、中国猫科馆。园区有坡，12:30 前撤",shop:"红山森林动物园"},
+    {t:"12:40",w:"🍜 小潘记鸭血粉丝",d:"1 号线回珠江路，步行到红庙。鸭血粉丝汤加锅巴",shop:"小潘记鸭血粉丝"},
+    {t:"14:00",w:"🚶 明城墙·台城段",d:"1 号线珠江路→玄武门 1 站。上城墙走一段，一边玄武湖一边城",shop:"明城墙·台城段"},
+    {t:"15:30",w:"🌊 玄武湖",d:"从台城下来顺湖边走，不用绕整圈",shop:"玄武湖"},
+    {t:"16:30",w:"🚇 回酒店休息",d:"1 号线玄武门→新街口 3 站",tr:1},
+    {t:"18:30",w:"🍽️ 新街口晚餐",d:"德基广场或明瓦廊一带，吃完早点休息",tr:1}
+  ]},
+  d7:{title:"D7 · 六朝 · 颐和路",sub:"12/19 周六 ｜ 六朝博物馆 → 总统府 → 颐和路 → 先锋书店",items:[
+    {t:"09:00",w:"🏛️ 六朝博物馆",d:"2 号线新街口→大行宫 1 站。光影空间本身就值得看，人少安静",shop:"六朝博物馆"},
+    {t:"11:00",w:"🏛️ 总统府",d:"一墙之隔，六百年建筑群，逛 2 小时",shop:"总统府"},
+    {t:"13:00",w:"🍜 午餐",d:"大行宫 1912 街区或回新街口",tr:1},
+    {t:"14:30",w:"🚕 颐和路公馆区",d:"打车约 15 分钟。梧桐夹道，两百多栋民国公馆，南京最安静的一段路",shop:"颐和路公馆区"},
+    {t:"16:30",w:"📚 先锋书店（五台山总店）",d:"打车约 10 分钟。地下车库改造的书店",shop:"先锋书店（五台山总店）"},
+    {t:"18:00",w:"🍽️ 狮子桥晚餐",d:"湖南路一带，打车或 1 号线回新街口",tr:1}
+  ]},
+  d8:{title:"D8 · 吃早餐 · 返程",sub:"12/20 周日 ｜ 芳婆 → 李记锅贴 → 老门东 → 禄口机场",items:[
+    {t:"08:00",w:"🍮 芳婆糕团店",d:"步行 10 分钟到王府大街。桂花糖芋苗 + 赤豆元宵",shop:"芳婆糕团店"},
+    {t:"09:30",w:"🥟 李记清真馆",d:"步行约 15 分钟到评事街。牛肉锅贴 + 牛杂汤，早上人少",shop:"李记清真馆"},
+    {t:"10:30",w:"🏮 老门东 · 夫子庙",d:"步行 15 分钟。带只章云板鸭当手信",shop:"章云板鸭（升州路）"},
+    {t:"13:00",w:"🏨 回酒店取行李",d:"打车约 10 分钟",tr:1},
+    {t:"13:30",w:"🚇 前往禄口机场",d:"1 号线新街口→南京南 20 分钟，换 S1 机场线→禄口 35 分钟",tr:1},
+    {t:"15:00",w:"✈️ 到机场",d:"预留值机安检时间",tr:1},
+    {t:"18:00",w:"✈️ 起飞返程",d:"南京禄口 → 广州/惠州，约 2h20，20:20 落地",tr:1}
+  ]}
+};
+
+let userPos=null,distCache={};var checklist={};
+try{checklist=JSON.parse(localStorage.getItem("shnj2026_checks")||"{}")}catch(e){}
+function toggleCheck(id){checklist[id]=!checklist[id];try{localStorage.setItem("shnj2026_checks",JSON.stringify(checklist))}catch(e){}refreshAllChecks()}
+function refreshAllChecks(){
+  document.querySelectorAll(".tl-dot,.card,.tl-item[data-shop],.modal-check").forEach(function(e){
+    var id=e.dataset.shop;if(!id)return;
+    if(checklist[id]){e.classList.add("checked");if(e.classList.contains("modal-check"))e.textContent="✓"}
+    else{e.classList.remove("checked");if(e.classList.contains("modal-check"))e.textContent=""}
+  });
+  updateProgress();
+}
+function updateProgress(){
+  var el=document.getElementById("progressFill");if(!el)return;
+  var total=0,done=0;
+  document.querySelectorAll(".timeline .tl-item[data-shop]").forEach(function(it){
+    total++;if(checklist[it.dataset.shop])done++;
+  });
+  var pct=total?Math.round(done/total*100):0;
+  el.style.width=pct+"%";
+  var txt=document.getElementById("progressTxt");
+  if(txt)txt.textContent=done+" / "+total+" 已完成";
+}
+function isMobile(){return /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent)}
+function haversine(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function getDist(id){if(!userPos)return null;var s=shops[id];if(!s||!s.lat)return null;if(distCache[id]!==undefined)return distCache[id];var km=haversine(userPos.lat,userPos.lng,s.lat,s.lng);distCache[id]=km;return km}
+function fmtDist(km){if(km===null)return'';if(km<1)return Math.round(km*1000)+'m';return km.toFixed(1)+'km'}
+function refreshDist(){distCache={};document.querySelectorAll('.dist-badge-dynamic').forEach(function(el){var km=getDist(el.dataset.shop);if(km!==null){el.textContent=fmtDist(km);el.style.display=''}})}
+function initGeo(){try{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){userPos={lat:p.coords.latitude,lng:p.coords.longitude};refreshDist()},function(){},{enableHighAccuracy:true,timeout:10000,maximumAge:300000})}catch(e){}}
+function setLocation(lat,lng){userPos={lat:lat,lng:lng};refreshDist()}
+function cityOf(id){var s=shops[id];return (s&&s.c)||1}
+function linkXHS(name){var city=cityOf(name)===9?"南京":"上海";return 'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' '+city)+'&type=51'}
+function schemeXHS(name){var city=cityOf(name)===9?"南京":"上海";return 'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' '+city)}
+function linkDP(name){return 'https://www.dianping.com/search/keyword/'+cityOf(name)+'/0_'+encodeURIComponent(name)}
+function schemeDP(name){return 'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
+function platLinks(name){
+  return '<div class="platform-links">'+
+    '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">📕 小红书 搜索</a>'+
+    '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">⭐ 大众点评 搜索</a>'+
+  '</div>'
+}
+function deepLinkGo(a){
+  if(!isMobile())return true;
+  var s=a.dataset.scheme;if(!s)return true;
+  window.location=s;
+  setTimeout(function(){if(!document.hidden)window.location=a.href},2000);
+  return false;
+}
+function renderRoute(k){
+  var r=routes[k],h='';
+  h+='<div class="page-head"><p class="kicker">SHANGHAI · NANJING 2026.12.13–12.20</p><h1>'+r.title+'</h1><p class="sub">'+r.sub+'</p></div>';
+  h+='<div class="progress-wrap"><span class="label" id="progressTxt">0 / 0 已完成</span><div class="bar"><i id="progressFill"></i></div></div>';
+  h+='<div class="timeline">';
+  r.items.forEach(function(it){
+    var cls=it.hdr?'tl-item section-header':it.tr?'tl-item transit':it.shop?'tl-item clickable':'tl-item plain';
+    var click=it.shop?" onclick=\"openModal('"+it.shop+"')\"":"";
+    if(it.hdr||it.tr||!it.shop){
+      h+='<div class="'+cls+'">';
+      if(it.t)h+='<div class="time">'+it.t+'</div>';
+      h+='<div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      h+='</div>';
+    }else{
+      var cid=it.shop;
+      h+='<div class="'+cls+'" data-shop="'+cid+'"'+click+'>'+
+         '<span class="tl-dot'+(checklist[cid]?' checked':'')+'" data-shop="'+cid+'" onclick="event.stopPropagation();toggleCheck(\''+cid+'\')"></span>';
+      h+='<div class="time">'+it.t;
+      var d=getDist(it.shop);h+=' <span class="dist-badge dist-badge-dynamic" data-shop="'+it.shop+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
+      h+='</div><div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      h+='</div>';
+    }
+  });
+  h+='</div>';
+  return h;
+}
+function renderDir(list,title){
+  var h='<div class="page-head"><p class="kicker">店铺目录</p><h1>'+title+'</h1><p class="sub">点击卡片看详情 · 点小红书/大众点评可直接搜</p></div>';
+  var types={food:'🍜 吃',cafe:'☕ 咖啡甜品',shop:'🛍️ 逛',spot:'📍 景点'};
+  var byType={};
+  list.forEach(function(id){var s=shops[id];if(!s)return;var t=s.tag;if(!byType[t])byType[t]=[];byType[t].push(id)});
+  for(var t in byType){
+    h+='<h3 class="shop-section">'+types[t]+'</h3><div class="grid">';
+    byType[t].forEach(function(id){
+      var s=shops[id],d=getDist(id);
+      h+='<div class="card'+(checklist[id]?' checked':'')+'" data-shop="'+id+'" onclick="openModal(\''+id+'\')">';
+      h+='<span class="dist-badge dist-badge-dynamic" data-shop="'+id+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
+      h+='<div class="name">'+id+'<span class="tag tag-'+s.tag+'">'+s.cuisine+'</span></div>';
+      h+='<div class="short">'+s.desc.substring(0,64)+'…</div>';
+      h+='<div class="meta">📍 '+s.addr+'<br>💰 '+s.price+' · 🕒 '+s.time+'</div>';
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function renderInfo(){
+  return '<div class="page-head"><p class="kicker">实用信息</p><h1>交通 · 预约 · 预算</h1><p class="sub">出发前看一遍，路上随查</p></div>'+
+  '<div class="warn"><b>三个必须提前做的事：</b><br>1. 迪士尼 11 月底开放 12 月票务后，立刻买 <b>12/15 周二</b> 的票。<br>2. <b>12/10 晚上 18:00</b> 抢 <b>12/17 周四</b> 的南京博物院票（提前 7 天放票，秒空）。<br>3. 人和馆静安寺店 <b>提前订位</b>，周末排到马路上。</div>'+
+  '<div class="info-card"><h3>🚄 城际交通</h3><ul>'+
+  '<li><b>去程</b>：惠州北 10:05 → 上海南 17:20（G3068，约 7h15）；广州南 → 上海虹桥约 7h</li>'+
+  '<li><b>上海 → 南京</b>：上海站 → 南京南，约 1h20，班次很密</li>'+
+  '<li><b>回程</b>：南京禄口 18:00 → 广州/惠州 20:20（约 2h20）</li>'+
+  '<li>TIPS：迪士尼那天建议打车（约 ¥100），省 30 分钟和体力</li></ul></div>'+
+  '<div class="info-card"><h3>🚇 市内动线速查</h3><ul>'+
+  '<li><b>人民广场 → 迪士尼</b>：8 号线 → 东方体育中心 → 11 号线，55–65 分钟</li>'+
+  '<li><b>南京东路 → 上博东馆</b>：2 号线 4 站 → 上海科技馆站</li>'+
+  '<li><b>豫园 → 武康路</b>：10 号线 5 站 → 交通大学站</li>'+
+  '<li><b>上海站</b>：1 号线人民广场 3 站直达</li>'+
+  '<li><b>新街口 → 红山动物园</b>：1 号线 4 站</li>'+
+  '<li><b>新街口 → 南京博物院</b>：2 号线 2 站 → 明故宫站</li>'+
+  '<li><b>新街口 → 禄口机场</b>：1 号线 → 南京南换 S1 机场线，约 55 分钟</li></ul></div>'+
+  '<div class="info-card"><h3>💰 预算参考（两人合计）</h3><p>'+
+  '<b>大交通：</b>高铁约 ¥1,600 + 机票约 ¥1,400 ≈ ¥3,000<br>'+
+  '<b>酒店 7 晚：</b>上海 4 晚 × ¥850 + 南京 3 晚 × ¥650 ≈ ¥5,350<br>'+
+  '<b>迪士尼：</b>2 张 ¥539 ≈ ¥1,100（+ 园内餐饮约 ¥400）<br>'+
+  '<b>门票：</b>豫园 80 + 六朝 60 + 总统府 70 + 台城 60 + 红山 140 ≈ ¥410<br>'+
+  '<b>餐饮：</b>8 天 × ¥400 ≈ ¥3,200<br>'+
+  '<b>市内交通：</b>约 ¥800<br>'+
+  '<b>合计：约 ¥14,300–15,500（人均 7,200–7,800）</b>，预算上限内有余量。</p></div>'+
+  '<div class="info-card"><h3>⛅ 天气与穿衣</h3><p>12 月中旬上海白天 11–13℃、夜里 2–5℃；南京低 2–3℃。多阴天偶雨，湿冷。<br><b>带：</b>防风外套 + 薄羽绒、围巾、舒适的鞋（迪士尼和红山步数最多）、暖宝宝、伞。<br><b>雨天备选：</b>博物馆、百联ZX、商场都是室内；迪士尼带雨衣，烟花可能取消。</p></div>'+
+  '<div class="info-card"><h3>📍 位置模拟（没 GPS 时点一下）</h3><p style="margin-bottom:8px">点一下模拟当前位置，卡片上会显示距离：</p>'+
+  '<button class="loc-btn" onclick="setLocation(31.2380,121.4750);return false">🏙 人民广场</button>'+
+  '<button class="loc-btn" onclick="setLocation(31.2372,121.4832);return false">🎮 百联ZX</button>'+
+  '<button class="loc-btn" onclick="setLocation(31.1440,121.6570);return false">🎢 迪士尼</button>'+
+  '<button class="loc-btn" onclick="setLocation(32.0430,118.7830);return false">🏙 新街口</button>'+
+  '<button class="loc-btn" onclick="setLocation(32.0900,118.7800);return false">🦁 红山动物园</button>'+
+  '<button class="loc-btn reset" onclick="userPos=null;distCache={};refreshDist();return false">✕ 清除位置</button></div>';
+}
+function openModal(id){
+  var s=shops[id];if(!s)return;
+  var tags={food:'tag-food',cafe:'tag-cafe',shop:'tag-shop',spot:'tag-spot'};
+  var d=getDist(id),distHtml=d!==null?'<span>📏 距你 '+fmtDist(d)+'</span>':'';
+  var checked=checklist[id]?' checked':'';
+  document.getElementById('modalBox').innerHTML=
+    '<div class="body"><button class="close" onclick="closeModal()">✕</button>'+
+    '<h3><span class="modal-check'+checked+'" data-shop="'+id+'" onclick="event.stopPropagation();toggleCheck(\''+id+'\');refreshAllChecks()">'+(checklist[id]?'✓':'')+'</span>'+id+'</h3>'+
+    '<div><span class="tag '+tags[s.tag]+'">'+s.cuisine+'</span></div>'+
+    '<div class="info-row"><span>📍 '+s.addr+'</span></div>'+
+    '<div class="info-row"><span>🕒 '+s.time+'</span><span>💰 '+s.price+'</span><span>🧊 空调 '+s.ac+'</span><span>🪑 可坐 '+s.sit+'</span>'+distHtml+'</div>'+
+    '<div class="desc">'+s.desc+'</div>'+
+    '<div class="must-try">★ 必试：'+s.must+'</div>'+
+    platLinks(id)+
+    '</div>';
+  window._modalOpen=true;
+  var sy=window.pageYOffset||document.documentElement.scrollTop;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow='hidden';document.body.style.position='fixed';document.body.style.top='-'+sy+'px';document.body.style.width='100%';document.body.dataset.scrollY=sy;
+}
+function closeModal(){
+  window._modalOpen=false;
+  document.getElementById('modalOverlay').classList.remove('show');
+  var sy=parseInt(document.body.dataset.scrollY)||0;document.body.dataset.scrollY='';
+  var de=document.documentElement,prev=de.style.scrollBehavior;
+  de.style.scrollBehavior='auto';
+  document.body.style.overflow='auto';document.body.style.position='';document.body.style.top='';document.body.style.width='';
+  window.scrollTo(0,sy);de.style.scrollBehavior=prev;
+  if(window._resetScroll)window._resetScroll();
+}
+var pageScrolls={},currentPage='d1';
+function switchPage(id,el){
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('active')});
+  if(el)el.classList.add('active');
+  var m=document.getElementById('mainContent');
+  pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
+  if(routes[id])m.innerHTML=renderRoute(id);
+  else if(id==='dirShEat')m.innerHTML=renderDir(["大壶春（云南南路）","鲜得来（云南南路）","莱莱小笼","金强牛肉面（长寿路店）","人和馆·静安寺店","味香斋","小陶面馆","光头生煎（山阴路）","万寿斋"],"上海 · 必吃");
+  else if(id==='dirShPlay')m.innerHTML=renderDir(["上海迪士尼乐园","上海博物馆东馆","豫园","外滩","百联ZX创趣场","武康路·安福路","上海动物园","田子坊","思南公馆","多伦路文化名人街"],"上海 · 逛玩");
+  else if(id==='dirNjEat')m.innerHTML=renderDir(["项记面馆（明瓦廊）","小潘记鸭血粉丝","蒋有记（老门东）","左师傅梅花糕","芳婆糕团店","李记清真馆","章云板鸭（升州路）"],"南京 · 必吃");
+  else if(id==='dirNjPlay')m.innerHTML=renderDir(["红山森林动物园","南京博物院","六朝博物馆","总统府","明城墙·台城段","玄武湖","颐和路公馆区","先锋书店（五台山总店）","老门东"],"南京 · 逛玩");
+  else if(id==='info')m.innerHTML=renderInfo();
+  currentPage=id;
+  setTimeout(function(){window.scrollTo(0,pageScrolls[id]||0);setTimeout(refreshAllChecks,80)},40);
+  initGeo();
+}
+document.addEventListener("DOMContentLoaded",function(){
+  try{switchPage('d1',document.querySelector('nav a[href="#d1"]'));}catch(e){console.log("init err",e.message)}
+});
+(function(){
+  var ls=0,mx=0,th=0,nav=null;
+  function onScroll(){
+    if(window._modalOpen)return;
+    if(!nav)nav=document.querySelector('nav');
+    if(!nav||window.innerWidth>768)return;
+    var st=window.pageYOffset||document.documentElement.scrollTop;
+    if(st===ls)return;if(st>mx)mx=st;ls=st;
+    var now=Date.now();if(now-th<60)return;th=now;
+    if(st<=20){nav.classList.remove('collapsed');mx=st}
+    else if(st>60&&st>=mx-5){nav.classList.add('collapsed')}
+    else if(st<mx-35){nav.classList.remove('collapsed');mx=st}
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window._resetScroll=function(){ls=0;mx=0};
+})();
+</script>
+</body>
+</html>
