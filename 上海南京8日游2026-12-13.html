@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>上海 · 南京 8日游 | 2026.12.13–12.20</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{
   --bg:#f6f3ed; --card:#fffdf8; --ink:#23272e; --muted:#8f887d; --line:#e6dfd2;
@@ -30,7 +31,7 @@ nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
 nav a.active{color:#fff;border-left-color:var(--gold);background:rgba(255,255,255,.07)}
 nav .hint{padding:16px 22px;font-size:11px;color:#6d7479;line-height:1.6;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}
 nav .hint b{color:var(--gold)}
-main{margin-left:236px;flex:1;padding:36px 44px 80px;max-width:1000px}
+main{margin-left:236px;flex:1;padding:36px 44px 80px;max-width:1040px}
 .page-head{margin-bottom:22px}
 .page-head .kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:6px}
 .page-head h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.5px;line-height:1.25}
@@ -46,9 +47,13 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .tl-item.clickable{border-left:3px solid var(--accent);cursor:pointer;transition:.15s}
 .tl-item.clickable:hover{transform:translateX(2px)}
 .tl-item.plain{border-left:3px solid #ddd4c4}
+.tl-item.plain .time{color:#a99a7c}
 .tl-item .time{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.5px}
 .tl-item .what{font-weight:600;font-size:14.5px;margin-top:1px}
 .tl-item .detail{font-size:12.5px;color:#6b6459;margin-top:3px;line-height:1.55}
+.tl-item .opts{font-size:12.5px;color:#6b6459;margin-top:6px;padding-left:2px}
+.tl-item .opts div{margin-top:3px}
+.tl-item .opts b{color:var(--accent-deep);font-weight:600}
 .tl-item.section-header{background:transparent;border:none;box-shadow:none;padding:18px 0 6px 0;margin-bottom:4px}
 .tl-item.section-header .what{font-family:var(--serif);font-size:16px;color:var(--accent-deep);letter-spacing:.5px}
 .tl-item.section-header .detail{color:var(--muted);font-size:12px;margin-top:1px}
@@ -72,11 +77,7 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .tag-cafe{background:#f0effc;color:#6c5ce7}
 .tag-shop{background:var(--green-soft);color:var(--green)}
 .tag-spot{background:var(--gold-soft);color:var(--gold)}
-.card-links{display:inline-flex;gap:3px;margin-left:6px}
-.card-links a{font-size:10px;padding:1px 5px;border-radius:8px;text-decoration:none;opacity:.65;background:#f0ece2}
-.card-links a:hover{opacity:1}
 .dist-badge{position:absolute;top:11px;right:12px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-soft);color:var(--green)}
-.dist-badge.far{background:#f5f0ff;color:#7c4dff}
 .info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
 .info-card h3{font-family:var(--serif);font-size:17px;margin-bottom:10px;color:var(--accent-deep)}
 .info-card p,.info-card li{font-size:13px;line-height:1.85;color:#4c463f}
@@ -87,6 +88,11 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .loc-btn{margin:4px 6px 4px 0;padding:7px 14px;border:1px solid var(--line);border-radius:16px;background:#faf7f0;cursor:pointer;font-size:12px;color:#5d574d}
 .loc-btn:hover{background:#f2ede2}
 .loc-btn.reset{border-color:#f0c8c0;background:#fff5f2;color:var(--accent)}
+.map-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.map-tabs button{padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600}
+.map-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.map{height:460px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:1}
+.leaflet-popup-content{font-size:12.5px;line-height:1.6}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,18,16,.5);z-index:999;justify-content:center;align-items:center;padding:16px}
 .modal-overlay.show{display:flex}
 .modal{background:var(--card);border-radius:16px;max-width:580px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
@@ -102,6 +108,7 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .platform-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid transparent}
 .platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
 .platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
+.platform-links a.gd{background:#eef6ff;color:#2b6cb0;border-color:#c3ddf7}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
 @media (max-width:768px){
   body{flex-direction:column}
@@ -117,6 +124,7 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
   .page-head h1{font-size:23px}
   .timeline{padding-left:26px}
   .tl-dot{left:-25px}
+  .map{height:360px}
 }
 </style>
 </head>
@@ -131,135 +139,178 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
   <a href="#d1" class="active" onclick="switchPage('d1',this)">D1 · 抵达上海</a>
   <a href="#d2" onclick="switchPage('d2',this)">D2 · 上博东馆 · 二次元</a>
   <a href="#d3" onclick="switchPage('d3',this)">D3 · 迪士尼</a>
+  <a href="#disney" onclick="switchPage('disney',this)">🎢 迪士尼详解</a>
   <a href="#d4" onclick="switchPage('d4',this)">D4 · 豫园 · 梧桐区</a>
   <a href="#d5" onclick="switchPage('d5',this)">D5 · 转南京 · 南博</a>
   <a href="#d6" onclick="switchPage('d6',this)">D6 · 红山动物园</a>
   <a href="#d7" onclick="switchPage('d7',this)">D7 · 六朝 · 颐和路</a>
   <a href="#d8" onclick="switchPage('d8',this)">D8 · 吃早餐 · 返程</a>
-  <div class="section">店铺目录</div>
+  <div class="section">地图与目录</div>
+  <a href="#map" onclick="switchPage('map',this)">🗺️ 电子地图</a>
   <a href="#dirShEat" onclick="switchPage('dirShEat',this)">上海 · 必吃</a>
   <a href="#dirShPlay" onclick="switchPage('dirShPlay',this)">上海 · 逛玩</a>
   <a href="#dirNjEat" onclick="switchPage('dirNjEat',this)">南京 · 必吃</a>
   <a href="#dirNjPlay" onclick="switchPage('dirNjPlay',this)">南京 · 逛玩</a>
   <div class="section">实用信息</div>
   <a href="#info" onclick="switchPage('info',this)">交通 · 预约 · 预算</a>
-  <div class="hint"><b>提示</b>：点时间线上的圆点可标记完成，进度自动保存。灰色虚线是交通段。</div>
+  <div class="hint"><b>提示</b>：点圆点可标记完成，进度自动保存。灰虚线是交通段，浅色左边框是可删项。</div>
 </nav>
 <main id="mainContent"></main>
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modalBox"></div>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 window.onerror=function(m,s,l,c,e){console.log("ERR:",m,"@line",l);return false};
 const shops = {
-  "上海迪士尼乐园":{tag:"spot",cuisine:"主题乐园",addr:"浦东新区川沙新镇黄赵路310号",time:"8:30–20:30（以官方为准）",price:"¥475–539",ac:"⚠️",sit:"⚠️",desc:"此行主菜。12 月是圣诞季，园区有圣诞装饰；周二属淡季档，人比周末少很多。建议 8:30 开园就进，先刷热门项目，午后避风休息，晚上看城堡烟花。",must:"创极速光轮·加勒比海盗·七个小矮人矿山车·夜间烟花秀",lat:31.1440,lng:121.6570,c:1},
-  "上海博物馆东馆":{tag:"spot",cuisine:"博物馆",addr:"浦东新区世纪大道1952号",time:"10:00–18:00（周二闭馆）",price:"免费",ac:"✅",sit:"✅",desc:"上海博物馆本体，青铜、陶瓷、玉器、书法、绘画等 20 个常设展厅全在这里。大克鼎、晋侯苏钟、汝窑青釉盘都在。玻璃和打光国内顶尖，2025 年位列全球艺术博物馆访问量第 8。",must:"大克鼎·晋侯苏钟·汝窑青釉盘·中国古代青铜馆",lat:31.2288,lng:121.5468,c:1},
-  "豫园":{tag:"spot",cuisine:"古典园林",addr:"黄浦区安仁街218号",time:"9:00–16:30",price:"¥40",ac:"❌",sit:"✅",desc:"明代江南园林，玉玲珑、九曲桥、湖心亭。冬天游客少，反而适合慢慢走。出园就是豫园商城和城隍庙，商圈商业化重，但老城厢弄堂里还有真市井。",must:"玉玲珑·九曲桥·湖心亭",lat:31.2270,lng:121.4920,c:1},
-  "外滩":{tag:"spot",cuisine:"江景街区",addr:"黄浦区中山东一路",time:"24小时",price:"免费",ac:"❌",sit:"❌",desc:"万国建筑群沿江一字排开，对岸是陆家嘴。夜景是上海的招牌，建议晚饭后从南京东路走过来，沿江走一段再回。",must:"万国建筑群·对岸陆家嘴夜景·外白渡桥",lat:31.2397,lng:121.4900,c:1},
-  "百联ZX创趣场":{tag:"shop",cuisine:"二次元综合体",addr:"黄浦区南京东路340-372号（南京东路站1号口）",time:"10:00–22:00",price:"丰俭由人",ac:"✅",sit:"⚠️",desc:"国内首座全业态垂直二次元商业体，俗称「中国秋叶原」。6 层 40 多个品牌：L1 万代魂海外首店、SEGA 全球旗舰、Aniplex；L5 animate 上海旗舰、GSC；L6 同人/卡牌/COS 妆造。",must:"万代魂·animate·SEGA·同人卡牌层",lat:31.2372,lng:121.4832,c:1},
-  "武康路·安福路":{tag:"spot",cuisine:"梧桐区 citywalk",addr:"徐汇区武康路—安福路—愚园路",time:"全天",price:"免费",ac:"❌",sit:"⚠️",desc:"上海最有味道的一段马路。武康大楼是起点，沿安福路向东，咖啡店、买手店、老洋房，一路可以走到愚园路再到静安寺。全程约 2.5–3 公里，走不动随时打车。",must:"武康大楼·安福路咖啡·愚园路老洋房",lat:31.2050,lng:121.4380,c:1},
-  "上海动物园":{tag:"spot",cuisine:"动物园",addr:"长宁区虹桥路2381号（10号线上海动物园站）",time:"8:00–16:30（冬季）",price:"¥40",ac:"❌",sit:"✅",desc:"老上海叫「西郊公园」，74 公顷，全平地。有大熊猫「星光」「和风」、金丝猴、华南虎、扬子鳄，还有 1972 年的复古金鱼廊。树大林密，适合慢慢逛半天。",must:"熊猫岭·金鱼廊·天鹅湖·火烈鸟",lat:31.1965,lng:121.3600,c:1},
-  "田子坊":{tag:"spot",cuisine:"弄堂创意区",addr:"黄浦区泰康路210弄",time:"约10:00–22:00",price:"免费",ac:"⚠️",sit:"✅",desc:"石库门弄堂改造的小店区，巷子窄、店铺密。商业化程度高，但弄堂结构本身还是老上海的。适合顺路逛 40 分钟，不必专程。",must:"弄堂小店·文创杂货",lat:31.2100,lng:121.4680,c:1},
-  "思南公馆":{tag:"spot",cuisine:"老洋房街区",addr:"黄浦区复兴中路517号",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"成片的花园洋房，梧桐树荫下很安静，比田子坊清静得多。适合坐下来喝杯咖啡，看老房子。",must:"花园洋房·思南书局",lat:31.2130,lng:121.4700,c:1},
-  "多伦路文化名人街":{tag:"spot",cuisine:"老街区",addr:"虹口区多伦路",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"鲁迅、茅盾当年活动的地方，石库门和西式建筑混在一起。和山阴路早餐顺路，逛 40 分钟刚好。",must:"老建筑·旧书店·鲁迅足迹",lat:31.2630,lng:121.4800,c:1},
-  "大壶春（云南南路）":{tag:"food",cuisine:"生煎",addr:"黄浦区云南南路89号",time:"6:30–20:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"1932 年开的干煎「清水生煎」鼻祖，皮厚底脆、汤汁少，是老上海那口。配一碗咖喱牛肉汤，就是标准吃法。",must:"鲜肉生煎·咖喱牛肉汤",lat:31.2290,lng:121.4830,c:1},
-  "鲜得来（云南南路）":{tag:"food",cuisine:"排骨年糕",addr:"黄浦区云南南路46号",time:"9:00–21:00",price:"¥25–40",ac:"✅",sit:"✅",desc:"排骨年糕的老字号，炸猪排配软糯年糕，浇辣酱油。和大壶春在同一条街上，一顿解决两样。",must:"排骨年糕·辣酱油",lat:31.2295,lng:121.4835,c:1},
-  "莱莱小笼":{tag:"food",cuisine:"小笼",addr:"黄浦区天津路506号",time:"7:00–20:00",price:"¥30–50",ac:"✅",sit:"✅",desc:"本地人吃小笼的地方，皮薄汤足，鲜肉和蟹粉都稳。比南翔馒头店实在，早上 8 点前去不用排队。",must:"鲜肉小笼·蟹粉小笼",lat:31.2360,lng:121.4830,c:1},
-  "金强牛肉面（长寿路店）":{tag:"food",cuisine:"兰州牛肉面",addr:"普陀区长寿路1118号星方汇1楼",time:"24小时",price:"¥13–40",ac:"✅",sit:"✅",desc:"兰州开了 30 多年的老店，2024 年进上海，24 小时营业。点法：荞麦棱拌面 + 现切牛腱子肉，辣子是灵魂。人均 37 能吃很饱。",must:"荞麦棱拌面·现切牛腱子·荷包蛋",lat:31.2450,lng:121.4230,c:1},
-  "人和馆·静安寺店":{tag:"food",cuisine:"本帮菜",addr:"静安区愚园路142号（静安寺站2号口190米）",time:"11:00–14:00 / 17:00–21:30",price:"¥160–200",ac:"✅",sit:"✅",desc:"米其林一星本帮菜，浓油赤酱，复古老上海装潢。口味偏甜、分量偏小。招牌菜常售罄，务必提前订位——周末能排到马路上。",must:"金牌红烧肉·蟹粉捞饭·油爆元宝虾·响油鳝丝",lat:31.2245,lng:121.4450,c:1},
-  "味香斋":{tag:"food",cuisine:"本帮面",addr:"黄浦区雁荡路14号",time:"6:30–21:00",price:"¥25–40",ac:"✅",sit:"✅",desc:"上海麻酱面天花板，芝麻酱拌面配小牛汤，再来一块炸猪排蘸辣酱油。人均三十几块，本地人从小吃到大。",must:"麻酱面·小牛汤·炸猪排",lat:31.2200,lng:121.4680,c:1},
-  "小陶面馆":{tag:"food",cuisine:"葱油拌面",addr:"黄浦区嘉善路222号",time:"约6:30–20:00",price:"¥20–35",ac:"⚠️",sit:"✅",desc:"你记得没错，葱油拌面是上海人的日常。这家的葱油拌面和辣肉面都是「浓油赤酱」本帮路数，浇头现炒。",must:"葱油拌面·辣肉面",lat:31.2120,lng:121.4600,c:1},
-  "光头生煎（山阴路）":{tag:"food",cuisine:"生煎",addr:"虹口区山阴路",time:"早市为主",price:"¥10–25",ac:"❌",sit:"⚠️",desc:"街坊老店，老上海地道口味。和万寿斋在同一条山阴路上，早餐一次吃两家刚好。",must:"鲜肉生煎",lat:31.2700,lng:121.4800,c:1},
+  "上海迪士尼乐园":{tag:"spot",cuisine:"主题乐园",addr:"浦东新区川沙新镇黄赵路310号",time:"约8:30–21:30（以官方为准）",price:"¥475–539",ac:"⚠️",sit:"⚠️",desc:"此行主菜。12 月是圣诞季，园区有圣诞装饰和限定演出；周二属淡季档。一天刷完热门项目的关键是：开园即入、先远后近、利用午间和巡游时段错峰。",must:"热力追踪·创极速光轮·飞越地平线·加勒比海盗",lat:31.1440,lng:121.6570,c:1},
+  "上海博物馆东馆":{tag:"spot",cuisine:"博物馆",addr:"浦东新区世纪大道1952号（2号线上海科技馆站）",time:"10:00–18:00（周二闭馆）",price:"免费",ac:"✅",sit:"✅",desc:"上海博物馆本体，青铜、陶瓷、玉器、书法、绘画等 20 个常设展厅全在这里。大克鼎、晋侯苏钟、汝窑青釉盘都在。玻璃和打光国内顶尖，2025 年位列全球艺术博物馆访问量第 8。",must:"大克鼎·晋侯苏钟·汝窑青釉盘·中国古代青铜馆",lat:31.2288,lng:121.5468,c:1},
+  "豫园":{tag:"spot",cuisine:"古典园林",addr:"黄浦区安仁街218号",time:"9:00–16:30",price:"¥40",ac:"❌",sit:"✅",desc:"明代江南园林，玉玲珑、九曲桥、湖心亭。冬天游客少，反而适合慢慢走。出园就是豫园商城和城隍庙。",must:"玉玲珑·九曲桥·湖心亭",lat:31.2270,lng:121.4920,c:1},
+  "外滩":{tag:"spot",cuisine:"江景街区",addr:"黄浦区中山东一路",time:"24小时",price:"免费",ac:"❌",sit:"❌",desc:"万国建筑群沿江一字排开，对岸是陆家嘴。夜景是上海的招牌。",must:"万国建筑群·对岸陆家嘴夜景·外白渡桥",lat:31.2397,lng:121.4900,c:1},
+  "百联ZX创趣场":{tag:"shop",cuisine:"二次元综合体",addr:"黄浦区南京东路340-372号（南京东路站1号口）",time:"10:00–22:00",price:"丰俭由人",ac:"✅",sit:"⚠️",desc:"国内首座全业态垂直二次元商业体，「中国秋叶原」。6 层 40 多个品牌：L1 万代魂海外首店、SEGA 全球旗舰；L5 animate 上海旗舰、GSC；L6 同人/卡牌/COS 妆造。",must:"万代魂·animate·SEGA·同人卡牌层",lat:31.2372,lng:121.4832,c:1},
+  "武康路·安福路":{tag:"spot",cuisine:"梧桐区 citywalk",addr:"徐汇区武康路—安福路—愚园路",time:"全天",price:"免费",ac:"❌",sit:"⚠️",desc:"上海最有味道的一段马路。武康大楼是起点，沿安福路向东走到愚园路再到静安寺，约 2.5–3 公里。走不动随时打车。",must:"武康大楼·安福路咖啡·愚园路老洋房",lat:31.2050,lng:121.4380,c:1},
+  "上海动物园":{tag:"spot",cuisine:"动物园",addr:"长宁区虹桥路2381号（10号线上海动物园站）",time:"8:00–16:30（冬季）",price:"¥40",ac:"❌",sit:"✅",desc:"老上海叫「西郊公园」，74 公顷全平地。大熊猫「星光」「和风」、金丝猴、华南虎，还有 1972 年的复古金鱼廊。",must:"熊猫岭·金鱼廊·天鹅湖",lat:31.1965,lng:121.3600,c:1},
+  "田子坊":{tag:"spot",cuisine:"弄堂创意区",addr:"黄浦区泰康路210弄",time:"约10:00–22:00",price:"免费",ac:"⚠️",sit:"✅",desc:"石库门弄堂改造的小店区。商业化程度高，但弄堂结构还是老上海的。顺路逛 40 分钟即可。",must:"弄堂小店·文创杂货",lat:31.2100,lng:121.4680,c:1},
+  "思南公馆":{tag:"spot",cuisine:"老洋房街区",addr:"黄浦区复兴中路517号",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"成片花园洋房，梧桐树荫下很安静，比田子坊清静得多。适合坐下喝杯咖啡。",must:"花园洋房·思南书局",lat:31.2130,lng:121.4700,c:1},
+  "多伦路文化名人街":{tag:"spot",cuisine:"老街区",addr:"虹口区多伦路",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"鲁迅、茅盾当年活动的地方，石库门和西式建筑混在一起。和山阴路早餐顺路。",must:"老建筑·旧书店",lat:31.2630,lng:121.4800,c:1},
+  "大壶春（云南南路）":{tag:"food",cuisine:"生煎",addr:"黄浦区云南南路89号",time:"6:30–20:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"1932 年开的干煎「清水生煎」鼻祖，皮厚底脆、汤汁少。配一碗咖喱牛肉汤就是标准吃法。",must:"鲜肉生煎·咖喱牛肉汤",lat:31.2290,lng:121.4830,c:1},
+  "鲜得来（云南南路）":{tag:"food",cuisine:"排骨年糕",addr:"黄浦区云南南路46号",time:"9:00–21:00",price:"¥25–40",ac:"✅",sit:"✅",desc:"排骨年糕老字号，炸猪排配软糯年糕，浇辣酱油。和大壶春同一条街。",must:"排骨年糕·辣酱油",lat:31.2295,lng:121.4835,c:1},
+  "沈大成（南京东路）":{tag:"food",cuisine:"糕团点心",addr:"黄浦区南京东路636号",time:"8:30–21:00",price:"¥15–30",ac:"✅",sit:"⚠️",desc:"1875 年的老字号糕团店。条头糕、双酿团、青团、拉糕，买几个边走边吃。",must:"条头糕·双酿团·拉糕",lat:31.2380,lng:121.4800,c:1},
+  "小绍兴（云南南路）":{tag:"food",cuisine:"白斩鸡",addr:"黄浦区云南南路69号",time:"10:00–21:00",price:"¥40–70",ac:"✅",sit:"✅",desc:"上海白斩鸡的老字号，鸡肉嫩、蘸酱油。配一碗鸡粥。",must:"白斩鸡·鸡粥",lat:31.2292,lng:121.4833,c:1},
+  "莱莱小笼":{tag:"food",cuisine:"小笼",addr:"黄浦区天津路506号",time:"7:00–20:00",price:"¥30–50",ac:"✅",sit:"✅",desc:"本地人吃小笼的地方，皮薄汤足，鲜肉和蟹粉都稳。比南翔馒头店实在，8 点前去不排队。",must:"鲜肉小笼·蟹粉小笼",lat:31.2360,lng:121.4830,c:1},
+  "金强牛肉面（长寿路店）":{tag:"food",cuisine:"兰州牛肉面",addr:"普陀区长寿路1118号星方汇1楼",time:"24小时",price:"¥13–40",ac:"✅",sit:"✅",desc:"兰州 30 多年老店，2024 年进上海，24 小时营业。点法：荞麦棱拌面 + 现切牛腱子肉，辣子是灵魂。",must:"荞麦棱拌面·现切牛腱子·荷包蛋",lat:31.2450,lng:121.4230,c:1},
+  "人和馆·静安寺店":{tag:"food",cuisine:"本帮菜",addr:"静安区愚园路142号（静安寺站2号口190米）",time:"11:00–14:00 / 17:00–21:30",price:"¥160–200",ac:"✅",sit:"✅",desc:"米其林一星本帮菜，浓油赤酱，复古老上海装潢。口味偏甜、分量偏小，招牌菜常售罄，务必提前订位。",must:"金牌红烧肉·蟹粉捞饭·油爆元宝虾·响油鳝丝",lat:31.2245,lng:121.4450,c:1},
+  "绿波廊（豫园）":{tag:"food",cuisine:"本帮点心",addr:"黄浦区豫园路115号",time:"11:00–20:30",price:"¥120–200",ac:"✅",sit:"✅",desc:"豫园里的老字号，接待过无数国宾。本帮菜 + 精致点心，枣泥酥、眉毛酥是招牌。比外面贵，但环境值。",must:"枣泥酥·眉毛酥·蟹粉小笼",lat:31.2275,lng:121.4925,c:1},
+  "南翔馒头店（豫园）":{tag:"food",cuisine:"小笼",addr:"黄浦区豫园路85号",time:"9:00–20:00",price:"¥40–80",ac:"✅",sit:"✅",desc:"豫园最出名的小笼，蟹粉小笼是招牌。游客多、要排队，胜在位置就在园里。",must:"蟹粉小笼·鲜肉小笼",lat:31.2272,lng:121.4918,c:1},
+  "味香斋":{tag:"food",cuisine:"本帮面",addr:"黄浦区雁荡路14号",time:"6:30–21:00",price:"¥25–40",ac:"✅",sit:"✅",desc:"上海麻酱面天花板，芝麻酱拌面配小牛汤，再来一块炸猪排蘸辣酱油。",must:"麻酱面·小牛汤·炸猪排",lat:31.2200,lng:121.4680,c:1},
+  "小陶面馆":{tag:"food",cuisine:"葱油拌面",addr:"黄浦区嘉善路222号",time:"约6:30–20:00",price:"¥20–35",ac:"⚠️",sit:"✅",desc:"葱油拌面和辣肉面都是「浓油赤酱」本帮路数，浇头现炒。",must:"葱油拌面·辣肉面",lat:31.2120,lng:121.4600,c:1},
+  "光头生煎（山阴路）":{tag:"food",cuisine:"生煎",addr:"虹口区山阴路",time:"早市为主",price:"¥10–25",ac:"❌",sit:"⚠️",desc:"街坊老店，老上海地道口味。和万寿斋同一条山阴路。",must:"鲜肉生煎",lat:31.2700,lng:121.4800,c:1},
   "万寿斋":{tag:"food",cuisine:"小笼",addr:"虹口区山阴路123号",time:"6:30–19:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"老牌平价小笼，山阴路街坊店，皮薄馅足。",must:"鲜肉小笼·三鲜大馄饨",lat:31.2702,lng:121.4802,c:1},
-  "红山森林动物园":{tag:"spot",cuisine:"动物园",addr:"鼓楼区和燕路168号（1号线红山动物园站）",time:"8:30–16:30",price:"¥70",ac:"❌",sit:"✅",desc:"国内动物福利标杆，率先取消动物表演和商业投喂。冈瓦纳展区有 12 米高「树冠层之旅」空中通廊；唐家河展区以四川保护区为原型。园区依山而建，有坡，建议 8:30 开园就进、中午前撤。",must:"冈瓦纳·唐家河·中国猫科馆·文创店",lat:32.0900,lng:118.7800,c:9},
-  "南京博物院":{tag:"spot",cuisine:"博物馆",addr:"玄武区中山东路321号（2号线明故宫站1号口）",time:"9:00–17:00（周一闭馆）",price:"免费（需预约）",ac:"✅",sit:"✅",desc:"国家一级馆，藏品 43 万余件。金缕玉衣全长 1.8 米、2000 多片玉片金丝编缀，是国内最完整的一件；西汉金兽 9100 克纯金。B1 民国馆 1:1 复刻民国老街，下午 2 点老茶馆有免费昆曲/白局。",must:"金缕玉衣·西汉金兽·竹林七贤砖画·民国馆",lat:32.0430,lng:118.8200,c:9},
+  "巴波萨烧烤（迪士尼）":{tag:"food",cuisine:"园内·烤肋排",addr:"迪士尼乐园·宝藏湾",time:"随园区",price:"¥100–130",ac:"✅",sit:"✅",desc:"全园口碑最好的餐厅之一。招牌烤猪肋排配饭，肋排软烂可骨肉分离；餐厅和加勒比海盗相连，可以边吃边看游船经过。",must:"烤猪肋排配饭·海怪烤鱿鱼",lat:31.1422,lng:121.6602,c:1},
+  "部落丰盛堂（迪士尼）":{tag:"food",cuisine:"园内·火鸡腿饭",addr:"迪士尼乐园·探险岛",time:"随园区",price:"¥98套餐",ac:"✅",sit:"✅",desc:"套餐含主食 + 饮料，招牌部落火鸡腿饭。园区单卖火鸡腿 70 元还要排一小时队，这里 98 元有饭有饮料还不用排队，更划算。",must:"部落火鸡腿饭·古法五香烤鸡",lat:31.1426,lng:121.6546,c:1},
+  "漫月食府（迪士尼）":{tag:"food",cuisine:"园内·中餐",addr:"迪士尼乐园·奇想花园",time:"随园区",price:"¥100",ac:"✅",sit:"✅",desc:"园区唯一的纯中式餐厅，花木兰主题建筑。东坡肉、蒸饺、蟹粉捞面。分量偏小但最贴近中国胃。",must:"东坡肉·漫月蒸饺·蟹粉捞面",lat:31.1455,lng:121.6575,c:1},
+  "皮诺丘乡村厨房（迪士尼）":{tag:"food",cuisine:"园内·综合",addr:"迪士尼乐园·梦幻世界",time:"随园区",price:"¥100–150",ac:"✅",sit:"✅",desc:"菜品种类最全：披萨、米饭、面条、中式都有，座位充足适合休息。避雷「北京烤鸭披萨」，酱料偏咸。",must:"大虾蟹肉披萨·油面筋塞肉饭",lat:31.1462,lng:121.6542,c:1},
+  "红山森林动物园":{tag:"spot",cuisine:"动物园",addr:"鼓楼区和燕路168号（1号线红山动物园站）",time:"8:30–16:30",price:"¥70",ac:"❌",sit:"✅",desc:"国内动物福利标杆，率先取消动物表演和商业投喂。冈瓦纳展区有 12 米高空中通廊；唐家河展区以四川保护区为原型。园区依山而建有坡，建议开园就进、中午前撤。",must:"冈瓦纳·唐家河·中国猫科馆·文创店",lat:32.0900,lng:118.7800,c:9},
+  "南京博物院":{tag:"spot",cuisine:"博物馆",addr:"玄武区中山东路321号（2号线明故宫站1号口）",time:"9:00–17:00（周一闭馆）",price:"免费（需预约）",ac:"✅",sit:"✅",desc:"国家一级馆，藏品 43 万余件。金缕玉衣全长 1.8 米、2000 多片玉片金丝编缀；西汉金兽 9100 克纯金。B1 民国馆 1:1 复刻民国老街，下午 2 点老茶馆有免费昆曲/白局。",must:"金缕玉衣·西汉金兽·竹林七贤砖画·民国馆",lat:32.0430,lng:118.8200,c:9},
   "六朝博物馆":{tag:"spot",cuisine:"博物馆",addr:"玄武区长江路302号",time:"9:00–17:00（周一闭馆）",price:"¥30",ac:"✅",sit:"✅",desc:"贝建中团队设计，光影和竹影的空间本身就是展品。专展六朝文物，人少安静，和总统府一墙之隔。",must:"六朝青瓷·瓦当·光影中庭",lat:32.0430,lng:118.7880,c:9},
   "总统府":{tag:"spot",cuisine:"近代史遗址",addr:"玄武区长江路292号",time:"8:30–17:00（周一闭馆）",price:"¥35",ac:"⚠️",sit:"✅",desc:"六百年建筑群，从明朝汉王府到民国总统府。逛完 2–3 小时，和六朝博物馆连着排正好。",must:"子超楼·煦园·史料陈列",lat:32.0430,lng:118.7900,c:9},
   "明城墙·台城段":{tag:"spot",cuisine:"古城墙",addr:"玄武区玄武湖南侧",time:"8:30–17:00",price:"¥30",ac:"❌",sit:"❌",desc:"可以真的走上城墙走一段，一边是玄武湖一边是城。冬天风大，穿暖一点。",must:"台城城墙·玄武湖全景",lat:32.0580,lng:118.7950,c:9},
-  "玄武湖":{tag:"spot",cuisine:"城市湖泊",addr:"玄武区玄武巷1号",time:"6:00–21:00",price:"免费",ac:"❌",sit:"✅",desc:"免费环湖，五洲相连。从台城下来顺着湖边走一段就行，不用走完整圈。",must:"环湖步道·五洲",lat:32.0700,lng:118.7900,c:9},
+  "玄武湖":{tag:"spot",cuisine:"城市湖泊",addr:"玄武区玄武巷1号",time:"6:00–21:00",price:"免费",ac:"❌",sit:"✅",desc:"免费环湖，五洲相连。从台城下来顺湖边走一段就行，不用绕整圈。",must:"环湖步道·五洲",lat:32.0700,lng:118.7900,c:9},
   "颐和路公馆区":{tag:"spot",cuisine:"民国街区",addr:"鼓楼区颐和路",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"两百多栋民国公馆，梧桐夹道，比任何商业街都安静。南京最舒服的一段 citywalk。",must:"颐和路梧桐·公馆建筑",lat:32.0670,lng:118.7650,c:9},
   "先锋书店（五台山总店）":{tag:"shop",cuisine:"书店",addr:"鼓楼区广州路173号",time:"10:00–22:00",price:"免费",ac:"✅",sit:"✅",desc:"地下车库改造的书店，巨大十字架和斜坡书墙，南京文化地标。",must:"斜坡书墙·文创区",lat:32.0500,lng:118.7700,c:9},
-  "老门东":{tag:"spot",cuisine:"历史街区",addr:"秦淮区剪子巷",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"比夫子庙清净得多的老街区，青砖小巷、马头墙。吃的集中：蒋有记锅贴、左师傅梅花糕、小郑酥烧饼都在这。",must:"蒋有记锅贴·梅花糕·鸭油酥烧饼",lat:32.0140,lng:118.7890,c:9},
-  "项记面馆（明瓦廊）":{tag:"food",cuisine:"皮肚面",addr:"秦淮区明瓦廊",time:"约7:00–20:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"南京皮肚面的代表之一。炸猪皮吸满汤汁，辣油是灵魂，本地人中午一碗。",must:"皮肚面·加辣油·加个蛋",lat:32.0400,lng:118.7800,c:9},
-  "小潘记鸭血粉丝":{tag:"food",cuisine:"鸭血粉丝汤",addr:"玄武区红庙",time:"约7:00–21:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"开了二十多年的老店，老鸭吊汤，鸭肝嫩。加一份锅巴泡汤里最地道。",must:"鸭血粉丝汤·加锅巴",lat:32.0520,lng:118.7830,c:9},
-  "蒋有记（老门东）":{tag:"food",cuisine:"牛肉锅贴",addr:"秦淮区老门东",time:"约10:00–21:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"非遗牛肉锅贴，皮脆爆汁，牛肉馅里掺皮冻。老门东逛累了坐下来吃一盘。",must:"牛肉锅贴·牛肉汤",lat:32.0145,lng:118.7895,c:9},
+  "老门东":{tag:"spot",cuisine:"历史街区",addr:"秦淮区剪子巷",time:"全天",price:"免费",ac:"❌",sit:"✅",desc:"比夫子庙清净得多的老街区，青砖小巷、马头墙。吃的集中：蒋有记锅贴、左师傅梅花糕、小郑酥烧饼。",must:"蒋有记锅贴·梅花糕·鸭油酥烧饼",lat:32.0140,lng:118.7890,c:9},
+  "项记面馆（明瓦廊）":{tag:"food",cuisine:"皮肚面",addr:"秦淮区明瓦廊",time:"约7:00–20:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"南京皮肚面代表之一。炸猪皮吸满汤汁，辣油是灵魂。",must:"皮肚面·加辣油·加个蛋",lat:32.0400,lng:118.7800,c:9},
+  "小潘记鸭血粉丝":{tag:"food",cuisine:"鸭血粉丝汤",addr:"玄武区红庙",time:"约7:00–21:00",price:"¥15–30",ac:"⚠️",sit:"✅",desc:"开了二十多年的老店，老鸭吊汤，鸭肝嫩。加一份锅巴泡汤最地道。",must:"鸭血粉丝汤·加锅巴",lat:32.0520,lng:118.7830,c:9},
+  "叶新鸭血粉丝":{tag:"food",cuisine:"鸭血粉丝汤",addr:"秦淮区来凤小区",time:"约7:00–20:00",price:"¥15–25",ac:"⚠️",sit:"✅",desc:"本地人私藏的鸭血粉丝，比连锁店更有味道。",must:"鸭血粉丝汤",lat:32.0300,lng:118.7750,c:9},
+  "蒋有记（老门东）":{tag:"food",cuisine:"牛肉锅贴",addr:"秦淮区老门东",time:"约10:00–21:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"非遗牛肉锅贴，皮脆爆汁，牛肉馅里掺皮冻。",must:"牛肉锅贴·牛肉汤",lat:32.0145,lng:118.7895,c:9},
   "左师傅梅花糕":{tag:"food",cuisine:"梅花糕",addr:"秦淮区老门东/马台街",time:"约10:00–20:00",price:"¥8–15",ac:"❌",sit:"❌",desc:"现做梅花糕，豆沙馅烫嘴，边走边吃。",must:"豆沙梅花糕",lat:32.0150,lng:118.7900,c:9},
   "芳婆糕团店":{tag:"food",cuisine:"南京甜品",addr:"秦淮区王府大街",time:"约6:30–19:00",price:"¥10–20",ac:"⚠️",sit:"⚠️",desc:"糖芋苗、赤豆元宵、糕团，甜度适中，本地人从小吃到大。",must:"桂花糖芋苗·赤豆元宵",lat:32.0400,lng:118.7730,c:9},
-  "李记清真馆":{tag:"food",cuisine:"牛肉锅贴",addr:"秦淮区评事街/打钉巷",time:"约6:00–20:00",price:"¥20–40",ac:"⚠️",sit:"✅",desc:"南京锅贴的另一座山。皮脆到掉渣，牛肉掺皮冻一咬爆汁，配牛杂汤。热门时段排长队，错峰去（10 点前或下午 3 点后）。",must:"牛肉锅贴·牛杂汤",lat:32.0280,lng:118.7830,c:9},
-  "章云板鸭（升州路）":{tag:"food",cuisine:"盐水鸭",addr:"秦淮区升州路",time:"约8:00–19:00",price:"¥30–60",ac:"❌",sit:"❌",desc:"百年老字号。买现切散装，别买景区真空装。半只盐水鸭带走，路上当零食。",must:"盐水鸭·烤鸭",lat:32.0250,lng:118.7850,c:9}
+  "李记清真馆":{tag:"food",cuisine:"牛肉锅贴",addr:"秦淮区评事街/打钉巷",time:"约6:00–20:00",price:"¥20–40",ac:"⚠️",sit:"✅",desc:"南京锅贴的另一座山。皮脆到掉渣，牛肉掺皮冻一咬爆汁，配牛杂汤。热门时段排长队，10 点前或下午 3 点后去。",must:"牛肉锅贴·牛杂汤",lat:32.0280,lng:118.7830,c:9},
+  "章云板鸭（升州路）":{tag:"food",cuisine:"盐水鸭",addr:"秦淮区升州路",time:"约8:00–19:00",price:"¥30–60",ac:"❌",sit:"❌",desc:"百年老字号。买现切散装，别买景区真空装。半只盐水鸭带走当零食。",must:"盐水鸭·烤鸭",lat:32.0250,lng:118.7850,c:9},
+  "鸡鸣汤包":{tag:"food",cuisine:"南京汤包",addr:"秦淮区/玄武区多家（新街口附近）",time:"约6:30–20:00",price:"¥20–35",ac:"✅",sit:"✅",desc:"南京汤包代表，皮薄汁多、口味偏甜。早餐吃一笼刚好。",must:"鲜肉汤包·鸭血汤",lat:32.0420,lng:118.7800,c:9},
+  "南京大牌档（德基店）":{tag:"food",cuisine:"金陵菜",addr:"玄武区中山路18号德基广场",time:"11:00–21:30",price:"¥60–90",ac:"✅",sit:"✅",desc:"一站式吃遍南京小吃：盐水鸭、糖芋苗、赤豆元宵、狮子头、鸭血粉丝都有。商业但不难吃，适合人多时补位。",must:"盐水鸭·糖芋苗·狮子头",lat:32.0430,lng:118.7800,c:9},
+  "韩复兴（湖南路）":{tag:"food",cuisine:"盐水鸭",addr:"鼓楼区湖南路",time:"约8:00–19:00",price:"¥30–60",ac:"❌",sit:"❌",desc:"清真老字号鸭子店，盐水鸭和烤鸭都做。买散装现切。",must:"盐水鸭·烤鸭",lat:32.0680,lng:118.7730,c:9}
 };
 
 const routes = {
   d1:{title:"D1 · 抵达上海",sub:"12/13 周日 ｜ 高铁到上海 → 人民广场 → 云南南路 → 外滩",items:[
     {w:"🚄 出发",d:"惠州北 10:05 → 上海南 17:20（G3068，约 7h15）；广州出发走广州南→上海虹桥，约 7h",tr:1},
+    {w:"🍱 车上午餐",d:"高铁餐车或提前买好带上车；7 个多小时，带点水果和零食",tr:1},
     {w:"🚇 上海南站 → 人民广场",d:"地铁 1 号线 6 站，约 18 分钟",tr:1},
     {t:"17:45",w:"🏨 办理入住",d:"人民广场·南京东路区域，放下行李轻装出门"},
-    {t:"18:30",w:"🥟 云南南路小吃街",d:"步行约 10 分钟。大壶春生煎 + 鲜得来排骨年糕，一次吃两样",shop:"大壶春（云南南路）"},
-    {t:"19:20",w:"🍖 鲜得来",d:"就在同一条街上，排骨年糕配辣酱油",shop:"鲜得来（云南南路）"},
-    {t:"20:00",w:"🌃 外滩夜景",d:"从云南南路沿南京东路向东步行约 20 分钟，万国建筑群 + 对岸陆家嘴",shop:"外滩"},
+    {t:"18:30",w:"🥟 大壶春",d:"云南南路 89 号，步行约 10 分钟。干煎生煎 + 咖喱牛肉汤",shop:"大壶春（云南南路）"},
+    {t:"19:20",w:"🍖 鲜得来",d:"同一条街 46 号，排骨年糕配辣酱油",shop:"鲜得来（云南南路）"},
+    {t:"19:50",w:"🍮 饭后甜点 · 三选一",d:"不饿就跳过",opts:["<b>沈大成</b>：条头糕、双酿团，南京东路 636 号","<b>小绍兴</b>：白斩鸡 + 鸡粥，云南南路 69 号","<b>红宝石</b>：鲜奶小方，多家分店"]},
+    {t:"20:20",w:"🌃 外滩夜景",d:"沿南京东路向东步行约 20 分钟，万国建筑群 + 对岸陆家嘴",shop:"外滩"},
     {t:"21:30",w:"🚇 回酒店",d:"地铁 2/10 号线南京东路站回去，早点休息",tr:1}
   ]},
   d2:{title:"D2 · 上博东馆 · 二次元",sub:"12/14 周一 ｜ 早茶小笼 → 上海博物馆东馆 → 百联ZX → 金强牛肉面",items:[
-    {t:"08:30",w:"🥟 莱莱小笼",d:"步行约 8 分钟到天津路。鲜肉 + 蟹粉各一笼，8 点前去不用排队",shop:"莱莱小笼"},
+    {t:"08:30",w:"🥟 莱莱小笼",d:"步行约 8 分钟到天津路 506 号。鲜肉 + 蟹粉各一笼",shop:"莱莱小笼"},
+    {t:"08:20",w:"🍜 早餐备选",d:"不想吃小笼就换这几家",opts:["<b>大壶春</b>：云南南路，6:30 开门，生煎 + 牛肉汤","<b>味香斋</b>：雁荡路，麻酱面 + 小牛汤","<b>沈大成</b>：南京东路，糕团带走吃"]},
     {t:"09:40",w:"🚇 前往上博东馆",d:"南京东路站 2 号线 → 上海科技馆站，4 站约 10 分钟",tr:1},
-    {t:"10:00",w:"🏛️ 上海博物馆东馆",d:"10:00 才开馆，别来早了。青铜馆是重点，看到 13:30 左右",shop:"上海博物馆东馆"},
-    {t:"13:30",w:"🍜 午餐 · 回南京东路",d:"2 号线 4 站回南京东路，附近随便吃一口",tr:1},
-    {t:"15:00",w:"🎮 百联ZX创趣场",d:"南京东路 340 号，就在步行街上。6 层谷子/手办，L5 animate 和 L1 万代魂别错过",shop:"百联ZX创趣场"},
+    {t:"10:00",w:"🏛️ 上海博物馆东馆",d:"10:00 才开馆，别来早了。青铜馆是重点，看到 13:00",shop:"上海博物馆东馆"},
+    {t:"13:00",w:"🍽️ 午餐 · 三选一",d:"博物馆周边吃饭选择不多，建议按体力选",opts:["<b>回南京东路吃</b>：2 号线 4 站，选择最多（推荐）","<b>上海花木时光里</b>：东馆旁商场，简餐方便","<b>馆内咖啡简餐</b>：不折腾，但选择少"]},
+    {t:"14:30",w:"🎮 百联ZX创趣场",d:"南京东路 340 号，就在步行街上。6 层谷子/手办，L5 animate 和 L1 万代魂别错过",shop:"百联ZX创趣场"},
     {t:"17:30",w:"🚇 前往长寿路",d:"2 号线南京东路→静安寺 2 站，换 7 号线→长寿路 2 站，约 20 分钟",tr:1},
     {t:"18:15",w:"🍜 金强牛肉面",d:"荞麦棱拌面 + 现切牛腱子，24 小时营业，人均 37",shop:"金强牛肉面（长寿路店）"},
+    {t:"19:30",w:"🍧 饭后备选",d:"还早的话可以顺路逛逛",opts:["<b>环球港</b>：长寿路过去 2 站，屋顶花园 + 二次元街区","<b>直接回酒店</b>：明天迪士尼要早起"]},
     {t:"20:00",w:"🚇 回酒店",d:"7 号线→静安寺，换 2 号线→人民广场",tr:1}
   ]},
-  d3:{title:"D3 · 迪士尼",sub:"12/15 周二 ｜ 全天 ｜ 淡季档，只看这一晚烟花",items:[
-    {t:"07:30",w:"🚕 出发去迪士尼",d:"建议打车，约 40–50 分钟 ¥100，省体力。地铁要 8 号线→东方体育中心→11 号线，55–65 分钟",tr:1},
-    {t:"08:30",w:"🎢 开园进园",d:"先冲创极速光轮和加勒比海盗，上午人最少",shop:"上海迪士尼乐园"},
-    {t:"12:30",w:"🍱 园内午餐 + 休息",d:"找个室内餐厅坐一会儿，12 月室外冷",tr:1},
-    {t:"14:00",w:"🎠 下午场",d:"巡游 + 剩余项目，走不动就坐下看表演"},
-    {t:"18:00",w:"🍽️ 晚餐",d:"园内解决，别出园",tr:1},
-    {t:"20:00",w:"🎆 城堡烟花",d:"夜间演出，提前 40 分钟去占位置",shop:"上海迪士尼乐园"},
-    {t:"21:00",w:"🚕 返程",d:"打车回酒店，约 45 分钟；或 11 号线→8 号线",tr:1}
+  d3:{title:"D3 · 迪士尼",sub:"12/15 周二 ｜ 淡季档 ｜ 开园即入，只看这一晚烟花",items:[
+    {t:"06:50",w:"🥐 早餐",d:"酒店附近包子铺/便利店买了带走，别在园里花时间吃早饭",opts:["<b>酒店楼下</b>：包子、豆浆，最省事","<b>便利店</b>：饭团 + 咖啡，路上吃","<b>前一晚买好</b>：面包牛奶，第二天直接出门"]},
+    {t:"07:20",w:"🚕 出发去迪士尼",d:"推荐打车/网约车约 40–50 分钟 ¥100。网约车定位「迪士尼网约车米奇区上下客点」，出租车只能停西公交枢纽 D 廊",tr:1},
+    {t:"08:10",w:"🚶 下车步行入园",d:"从停车点走到大门约 10 分钟，跟着人流走",tr:1},
+    {t:"08:30",w:"🎫 安检 + 检票",d:"安检走中间偏右通道最快；检票走 9/10/11 号侧闸机。身份证原件必带",shop:"上海迪士尼乐园"},
+    {t:"08:45",w:"🦊 疯狂动物城 · 热力追踪",d:"全球唯一园区，开园第一站冲这里。高峰日需要 App 里领「预约等候卡」",shop:"上海迪士尼乐园"},
+    {t:"10:00",w:"🏍️ 创极速光轮",d:"明日世界，摩托弹射过山车。前排看特效、后排失重更猛",shop:"上海迪士尼乐园"},
+    {t:"11:10",w:"🪂 飞越地平线",d:"探险岛，环幕飞行。走最左侧通道，认 2 号门进第一排中间",shop:"上海迪士尼乐园"},
+    {t:"12:10",w:"🍖 午餐 · 巴波萨烧烤",d:"宝藏湾，全园口碑最好。烤猪肋排配饭，人均 100–130",shop:"巴波萨烧烤（迪士尼）"},
+    {t:"12:45",w:"🍗 午餐备选",d:"巴波萨排队太久就换这两家",opts:["<b>部落丰盛堂</b>：探险岛，98 元火鸡腿套餐，不排队","<b>皮诺丘乡村厨房</b>：梦幻世界，选择最多"]},
+    {t:"13:30",w:"🏴‍☠️ 加勒比海盗 · 沉落宝藏之战",d:"宝藏湾，巨型环幕 + 全息，排队通常 30 分钟内，性价比最高",shop:"上海迪士尼乐园"},
+    {t:"14:15",w:"❄️ 迪士尼奇幻冬日巡游",d:"圣诞季限定，约 10 分钟。提前 15 分钟在路边占位",shop:"上海迪士尼乐园"},
+    {t:"15:00",w:"🎢 七个小矮人矿山车",d:"梦幻世界。有单人通道，排队能减半",shop:"上海迪士尼乐园"},
+    {t:"15:45",w:"🎠 米奇童话专列",d:"日间花车巡游，约 14 分钟。奇想花园转角是机位",shop:"上海迪士尼乐园"},
+    {t:"16:30",w:"🎭 冰雪奇缘 · 欢唱盛会",d:"林间剧场，20 分钟，室内可以坐着歇腿",shop:"上海迪士尼乐园"},
+    {t:"17:20",w:"🎄 圣诞树亮灯礼",d:"圣诞季限定，约 10 分钟",shop:"上海迪士尼乐园"},
+    {t:"18:00",w:"🍜 晚餐 · 漫月食府",d:"奇想花园，园区唯一纯中餐。东坡肉、蟹粉捞面，人均 100",shop:"漫月食府（迪士尼）"},
+    {t:"19:15",w:"🌨️ 米奇的奇妙飞雪时刻",d:"圣诞季限定人工降雪，米奇大街",shop:"上海迪士尼乐园"},
+    {t:"19:40",w:"🎆 占位看烟花",d:"奇想花园桥两侧可拍城堡 + 水中倒影；城堡背面人少",tr:1},
+    {t:"21:15",w:"🎆 奇梦之光幻影秀",d:"烟花 + 城堡投影，约 15–20 分钟。当日场次以 App 为准",shop:"上海迪士尼乐园"},
+    {t:"21:45",w:"🚇 离园返程",d:"散场人多，建议看完立刻走。11 号线迪士尼站，往嘉定北方向末班 22:30",tr:1}
   ]},
-  d4:{title:"D4 · 豫园 · 梧桐区",sub:"12/16 周三 ｜ 豫园园林 → 老城厢 → 梧桐区 citywalk → 人和馆",items:[
-    {t:"08:30",w:"🥟 老城厢早餐",d:"酒店附近或豫园周边吃一口",tr:1},
+  d4:{title:"D4 · 豫园 · 梧桐区",sub:"12/16 周三 ｜ 豫园园林 → 老城厢午餐 → 梧桐区 citywalk → 人和馆",items:[
+    {t:"08:00",w:"🥟 早餐 · 三选一",d:"吃完再进豫园，园里没有正经早餐",opts:["<b>大壶春</b>：云南南路，生煎 + 咖喱牛肉汤","<b>沈大成</b>：南京东路，糕团带走","<b>南翔馒头店</b>：就在豫园，9 点开门，当早午饭吃"]},
     {t:"09:00",w:"🏯 豫园",d:"明代园林，玉玲珑、九曲桥。早上人少，逛到 11 点",shop:"豫园"},
-    {t:"11:00",w:"🛍️ 豫园商城 · 城隍庙",d:"商圈商业化重，逛逛就好，别在这儿吃贵的",tr:1},
-    {t:"12:30",w:"🍜 午餐",d:"老城厢附近解决",tr:1},
-    {t:"13:30",w:"🚇 前往武康路",d:"10 号线豫园→交通大学 5 站，约 13 分钟",tr:1},
-    {t:"14:00",w:"🚶 梧桐区 citywalk",d:"武康大楼 → 安福路 → 愚园路，一路向东走到静安寺，约 2.5–3 公里。走不动随时打车（这天可整段删掉）",shop:"武康路·安福路"},
+    {t:"11:00",w:"🛍️ 豫园商城 · 城隍庙",d:"商圈商业化重，逛逛就好。城隍庙门票 10 元，不感兴趣可跳过",tr:1},
+    {t:"11:40",w:"🍽️ 午餐 · 绿波廊",d:"豫园路 115 号，老字号本帮点心，枣泥酥、眉毛酥。人均 120–200",shop:"绿波廊（豫园）"},
+    {t:"13:30",w:"🍜 午餐备选",d:"不想吃贵的话",opts:["<b>南翔馒头店</b>：豫园内，蟹粉小笼，人均 40–80","<b>老城厢面馆</b>：周边弄堂里的小面馆，随便找一家本地人多","<b>回云南南路</b>：10 分钟步行，大壶春/鲜得来再吃一轮"]},
+    {t:"14:00",w:"🚇 前往武康路",d:"10 号线豫园→交通大学 5 站，约 13 分钟",tr:1},
+    {t:"14:20",w:"🚶 梧桐区 citywalk",d:"武康大楼 → 安福路 → 愚园路，一路向东走到静安寺，约 2.5–3 公里。走不动随时打车（这天可整段删掉）",shop:"武康路·安福路"},
+    {t:"16:00",w:"☕ 中途歇脚",d:"安福路一带咖啡馆很多，坐下歇 30 分钟再走",opts:["<b>安福路</b>：独立咖啡馆密集，随便进一家","<b>思南公馆</b>：想更安静可以打车 10 分钟过去","<b>直接删掉 citywalk</b>：回酒店休息，晚上再去人和馆"]},
     {t:"17:30",w:"🍽️ 人和馆·静安寺店",d:"愚园路 142 号，citywalk 终点就是。米其林一星本帮菜，务必提前订位",shop:"人和馆·静安寺店"},
     {t:"19:30",w:"🚇 回酒店",d:"2 号线静安寺→人民广场 1 站",tr:1}
   ]},
   d5:{title:"D5 · 转南京 · 南博",sub:"12/17 周四 ｜ 高铁去南京 → 皮肚面 → 南京博物院 → 老门东",items:[
+    {t:"07:00",w:"🥐 早餐",d:"早班车，简单吃一口就走",opts:["<b>酒店附近包子铺</b>：最省事","<b>便利店</b>：饭团 + 豆浆带上车","<b>上海站内</b>：便利店和快餐都有"]},
     {t:"08:20",w:"🚇 前往上海站",d:"1 号线人民广场→上海站 3 站，约 10 分钟",tr:1},
     {t:"09:00",w:"🚄 上海 → 南京南",d:"高铁约 1h20，10:20 到",tr:1},
     {t:"10:40",w:"🚇 到新街口存行李",d:"1 号线南京南站→新街口，约 20 分钟。酒店先寄存",tr:1},
     {t:"11:30",w:"🍜 项记面馆",d:"步行到明瓦廊，皮肚面加辣油加个蛋",shop:"项记面馆（明瓦廊）"},
+    {t:"12:00",w:"🍜 皮肚面备选",d:"项记人多就换",opts:["<b>易记皮肚面</b>：分量足","<b>巴子面馆</b>：玉带园，老城南味","<b>南京大牌档德基店</b>：就在新街口，一站式小吃"]},
     {t:"12:40",w:"🚇 前往南京博物院",d:"2 号线新街口→明故宫 2 站，1 号口出步行 300 米",tr:1},
     {t:"13:00",w:"🏛️ 南京博物院",d:"下午场 12:00–16:00 入馆。先看历史馆金缕玉衣、金兽，再去 B1 民国馆",shop:"南京博物院"},
     {t:"16:30",w:"🚇 前往老门东",d:"2 号线明故宫→大行宫，换 3 号线→武定门，步行 10 分钟",tr:1},
-    {t:"17:30",w:"🥟 老门东逛吃",d:"蒋有记锅贴 + 左师傅梅花糕 + 小郑酥烧饼",shop:"蒋有记（老门东）"},
+    {t:"17:30",w:"🥟 蒋有记锅贴",d:"老门东，非遗牛肉锅贴，皮脆爆汁",shop:"蒋有记（老门东）"},
+    {t:"18:15",w:"🍡 左师傅梅花糕",d:"现做豆沙梅花糕，边走边吃",shop:"左师傅梅花糕"},
+    {t:"18:45",w:"🍜 晚餐备选",d:"还没吃饱的话",opts:["<b>小郑酥烧饼</b>：鸭油酥烧饼，老门东","<b>南之缘蟹黄汤包</b>：老门东","<b>回新街口</b>：德基广场选择多"]},
     {t:"20:00",w:"🚇 回酒店",d:"3 号线武定门→大行宫，换 2 号线→新街口",tr:1}
   ]},
   d6:{title:"D6 · 红山动物园",sub:"12/18 周五 ｜ 避开周末 ｜ 红山 → 鸭血粉丝 → 明城墙 · 玄武湖",items:[
+    {t:"07:30",w:"🥟 早餐 · 三选一",d:"动物园要走 4 小时，早饭吃扎实",opts:["<b>鸡鸣汤包</b>：新街口，汤包 + 鸭血汤","<b>芳婆糕团店</b>：王府大街，糖芋苗 + 糕团","<b>酒店自助</b>：最省时间"]},
     {t:"08:10",w:"🚇 前往红山",d:"1 号线新街口→红山动物园 4 站，约 12 分钟",tr:1},
     {t:"08:30",w:"🦁 红山森林动物园",d:"开园就进，动物最活跃。重点冈瓦纳、唐家河、中国猫科馆。园区有坡，12:30 前撤",shop:"红山森林动物园"},
     {t:"12:40",w:"🍜 小潘记鸭血粉丝",d:"1 号线回珠江路，步行到红庙。鸭血粉丝汤加锅巴",shop:"小潘记鸭血粉丝"},
+    {t:"13:10",w:"🍜 午餐备选",d:"小潘记排队就换",opts:["<b>叶新鸭血粉丝</b>：来凤小区，本地人私藏","<b>回味鸭血粉丝</b>：连锁，到处都有","<b>鸡鸣汤包</b>：珠江路附近"]},
     {t:"14:00",w:"🚶 明城墙·台城段",d:"1 号线珠江路→玄武门 1 站。上城墙走一段，一边玄武湖一边城",shop:"明城墙·台城段"},
     {t:"15:30",w:"🌊 玄武湖",d:"从台城下来顺湖边走，不用绕整圈",shop:"玄武湖"},
     {t:"16:30",w:"🚇 回酒店休息",d:"1 号线玄武门→新街口 3 站",tr:1},
-    {t:"18:30",w:"🍽️ 新街口晚餐",d:"德基广场或明瓦廊一带，吃完早点休息",tr:1}
+    {t:"18:30",w:"🍽️ 晚餐 · 三选一",d:"今天走了很多路，坐下好好吃一顿",opts:["<b>南京大牌档</b>：德基广场，一站式吃南京小吃","<b>韩复兴</b>：湖南路，盐水鸭 + 烤鸭","<b>明瓦廊小吃</b>：皮肚面、锅贴、小馄饨随便挑"]}
   ]},
   d7:{title:"D7 · 六朝 · 颐和路",sub:"12/19 周六 ｜ 六朝博物馆 → 总统府 → 颐和路 → 先锋书店",items:[
+    {t:"08:30",w:"🥟 早餐 · 三选一",d:"",opts:["<b>芳婆糕团店</b>：王府大街，糖芋苗 + 赤豆元宵","<b>李记清真馆</b>：评事街，早上人少，锅贴最脆","<b>鸡鸣汤包</b>：新街口"]},
     {t:"09:00",w:"🏛️ 六朝博物馆",d:"2 号线新街口→大行宫 1 站。光影空间本身就值得看，人少安静",shop:"六朝博物馆"},
     {t:"11:00",w:"🏛️ 总统府",d:"一墙之隔，六百年建筑群，逛 2 小时",shop:"总统府"},
-    {t:"13:00",w:"🍜 午餐",d:"大行宫 1912 街区或回新街口",tr:1},
+    {t:"13:00",w:"🍽️ 午餐 · 三选一",d:"",opts:["<b>1912 街区</b>：就在总统府旁边，餐厅多","<b>德基广场</b>：回新街口，选择最多","<b>南京大牌档</b>：德基店，南京小吃一次吃全"]},
     {t:"14:30",w:"🚕 颐和路公馆区",d:"打车约 15 分钟。梧桐夹道，两百多栋民国公馆，南京最安静的一段路",shop:"颐和路公馆区"},
     {t:"16:30",w:"📚 先锋书店（五台山总店）",d:"打车约 10 分钟。地下车库改造的书店",shop:"先锋书店（五台山总店）"},
-    {t:"18:00",w:"🍽️ 狮子桥晚餐",d:"湖南路一带，打车或 1 号线回新街口",tr:1}
+    {t:"18:00",w:"🍽️ 晚餐 · 狮子桥",d:"湖南路一带，离颐和路不远。吃完打车或 1 号线回新街口",opts:["<b>韩复兴</b>：盐水鸭老字号","<b>狮子桥小吃街</b>：鸭血粉丝、锅贴、烤串都有","<b>南京大牌档</b>：稳妥不出错"]}
   ]},
   d8:{title:"D8 · 吃早餐 · 返程",sub:"12/20 周日 ｜ 芳婆 → 李记锅贴 → 老门东 → 禄口机场",items:[
     {t:"08:00",w:"🍮 芳婆糕团店",d:"步行 10 分钟到王府大街。桂花糖芋苗 + 赤豆元宵",shop:"芳婆糕团店"},
-    {t:"09:30",w:"🥟 李记清真馆",d:"步行约 15 分钟到评事街。牛肉锅贴 + 牛杂汤，早上人少",shop:"李记清真馆"},
-    {t:"10:30",w:"🏮 老门东 · 夫子庙",d:"步行 15 分钟。带只章云板鸭当手信",shop:"章云板鸭（升州路）"},
+    {t:"09:30",w:"🥟 李记清真馆",d:"步行约 15 分钟到评事街。牛肉锅贴 + 牛杂汤",shop:"李记清真馆"},
+    {t:"10:30",w:"🏮 老门东 · 夫子庙",d:"步行 15 分钟。老门东比夫子庙清净，逛完再走",shop:"老门东"},
+    {t:"11:30",w:"🦆 买手信",d:"带只盐水鸭回去",opts:["<b>章云板鸭</b>：升州路，百年老字号，买散装现切","<b>韩复兴</b>：清真老字号","<b>小郑酥烧饼</b>：老门东，鸭油酥烧饼"]},
+    {t:"12:30",w:"🍜 午餐备选",d:"赶时间就在老门东解决",opts:["<b>蒋有记</b>：锅贴 + 牛肉汤","<b>南京大牌档</b>：回新街口吃，选择多","<b>机场吃</b>：不耽误，但选择少且贵"]},
     {t:"13:00",w:"🏨 回酒店取行李",d:"打车约 10 分钟",tr:1},
     {t:"13:30",w:"🚇 前往禄口机场",d:"1 号线新街口→南京南 20 分钟，换 S1 机场线→禄口 35 分钟",tr:1},
     {t:"15:00",w:"✈️ 到机场",d:"预留值机安检时间",tr:1},
@@ -267,7 +318,7 @@ const routes = {
   ]}
 };
 
-let userPos=null,distCache={};var checklist={};
+let userPos=null,distCache={};var checklist={};var _map=null;
 try{checklist=JSON.parse(localStorage.getItem("shnj2026_checks")||"{}")}catch(e){}
 function toggleCheck(id){checklist[id]=!checklist[id];try{localStorage.setItem("shnj2026_checks",JSON.stringify(checklist))}catch(e){}refreshAllChecks()}
 function refreshAllChecks(){
@@ -301,10 +352,15 @@ function linkXHS(name){var city=cityOf(name)===9?"南京":"上海";return 'https
 function schemeXHS(name){var city=cityOf(name)===9?"南京":"上海";return 'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' '+city)}
 function linkDP(name){return 'https://www.dianping.com/search/keyword/'+cityOf(name)+'/0_'+encodeURIComponent(name)}
 function schemeDP(name){return 'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
+function linkAMap(name){
+  var s=shops[name];if(!s||!s.lat)return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
+  return 'https://uri.amap.com/marker?position='+s.lng+','+s.lat+'&name='+encodeURIComponent(name)+'&src=travelguide&coordinate=gaode&callnative=1';
+}
 function platLinks(name){
   return '<div class="platform-links">'+
-    '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">📕 小红书 搜索</a>'+
-    '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">⭐ 大众点评 搜索</a>'+
+    '<a class="gd" href="'+linkAMap(name)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德地图</a>'+
+    '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">📕 小红书</a>'+
+    '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">⭐ 大众点评</a>'+
   '</div>'
 }
 function deepLinkGo(a){
@@ -322,28 +378,34 @@ function renderRoute(k){
   r.items.forEach(function(it){
     var cls=it.hdr?'tl-item section-header':it.tr?'tl-item transit':it.shop?'tl-item clickable':'tl-item plain';
     var click=it.shop?" onclick=\"openModal('"+it.shop+"')\"":"";
-    if(it.hdr||it.tr||!it.shop){
+    if(it.shop){
+      var cid=it.shop,d=getDist(cid);
+      h+='<div class="'+cls+'" data-shop="'+cid+'"'+click+'>'+
+         '<span class="tl-dot'+(checklist[cid]?' checked':'')+'" data-shop="'+cid+'" onclick="event.stopPropagation();toggleCheck(\''+cid+'\')"></span>';
+      h+='<div class="time">'+it.t+' <span class="dist-badge dist-badge-dynamic" data-shop="'+cid+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span></div>';
+      h+='<div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      if(it.opts)h+=optsHtml(it.opts);
+      h+='</div>';
+    }else{
       h+='<div class="'+cls+'">';
       if(it.t)h+='<div class="time">'+it.t+'</div>';
       h+='<div class="what">'+it.w+'</div>';
       if(it.d)h+='<div class="detail">'+it.d+'</div>';
-      h+='</div>';
-    }else{
-      var cid=it.shop;
-      h+='<div class="'+cls+'" data-shop="'+cid+'"'+click+'>'+
-         '<span class="tl-dot'+(checklist[cid]?' checked':'')+'" data-shop="'+cid+'" onclick="event.stopPropagation();toggleCheck(\''+cid+'\')"></span>';
-      h+='<div class="time">'+it.t;
-      var d=getDist(it.shop);h+=' <span class="dist-badge dist-badge-dynamic" data-shop="'+it.shop+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
-      h+='</div><div class="what">'+it.w+'</div>';
-      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      if(it.opts)h+=optsHtml(it.opts);
       h+='</div>';
     }
   });
   h+='</div>';
   return h;
 }
+function optsHtml(opts){
+  var h='<div class="opts">';
+  opts.forEach(function(o){h+='<div>· '+o+'</div>'});
+  return h+'</div>';
+}
 function renderDir(list,title){
-  var h='<div class="page-head"><p class="kicker">店铺目录</p><h1>'+title+'</h1><p class="sub">点击卡片看详情 · 点小红书/大众点评可直接搜</p></div>';
+  var h='<div class="page-head"><p class="kicker">店铺目录</p><h1>'+title+'</h1><p class="sub">点击卡片看详情 · 可一键打开高德/小红书/大众点评</p></div>';
   var types={food:'🍜 吃',cafe:'☕ 咖啡甜品',shop:'🛍️ 逛',spot:'📍 景点'};
   var byType={};
   list.forEach(function(id){var s=shops[id];if(!s)return;var t=s.tag;if(!byType[t])byType[t]=[];byType[t].push(id)});
@@ -362,14 +424,99 @@ function renderDir(list,title){
   }
   return h;
 }
+const MAP_PTS={
+  sh:[['上海迪士尼乐园',31.1440,121.6570],['上博东馆',31.2288,121.5468],['豫园',31.2270,121.4920],['外滩',31.2397,121.4900],['百联ZX',31.2372,121.4832],['人和馆',31.2245,121.4450],['金强牛肉面',31.2450,121.4230],['上海动物园',31.1965,121.3600],['武康路',31.2050,121.4380],['田子坊',31.2100,121.4680]],
+  nj:[['新街口',32.0400,118.7800],['红山动物园',32.0900,118.7800],['南京博物院',32.0430,118.8200],['六朝博物馆',32.0430,118.7880],['总统府',32.0430,118.7900],['台城',32.0580,118.7950],['玄武湖',32.0700,118.7900],['颐和路',32.0670,118.7650],['先锋书店',32.0500,118.7700],['老门东',32.0140,118.7890],['禄口机场',31.7420,118.8620]],
+  disney:[['地铁迪士尼站(1号口)',31.1392,121.6542],['出租车下客点',31.1385,121.6520],['乐园大门',31.1435,121.6560],['迪士尼小镇',31.1410,121.6565],['米奇大街',31.1442,121.6572],['奇想花园·城堡',31.1455,121.6575],['明日世界·创极速光轮',31.1472,121.6600],['梦幻世界·矿山车',31.1462,121.6542],['宝藏湾·加勒比',31.1422,121.6602],['探险岛·飞越地平线',31.1426,121.6546],['疯狂动物城',31.1448,121.6628],['玩具总动员',31.1456,121.6620]]
+};
+function renderMap(){
+  return '<div class="page-head"><p class="kicker">电子地图</p><h1>地图与点位</h1><p class="sub">切到对应城市查看点位；点标记看名称。需联网加载。</p></div>'+
+  '<div class="map-tabs"><button class="on" onclick="showMap(\'sh\',this)">上海</button><button onclick="showMap(\'nj\',this)">南京</button><button onclick="showMap(\'disney\',this)">迪士尼园区</button></div>'+
+  '<div id="mapBox" class="map"></div>'+
+  '<div class="info-card" style="margin-top:14px"><h3>说明</h3><p>地图用高德底图，点位为示意位置，精确地址请看卡片详情或点卡片里的「高德地图」。<br>园区地图只标了主要分区和出入口，园内具体项目位置以迪士尼官方 App 为准。</p></div>';
+}
+function showMap(kind,btn){
+  document.querySelectorAll('.map-tabs button').forEach(function(b){b.classList.remove('on')});
+  if(btn)btn.classList.add('on');
+  var box=document.getElementById('mapBox');if(!box)return;
+  if(_map){_map.remove();_map=null;}
+  if(typeof L==='undefined'){box.innerHTML='<div style="padding:20px;font-size:13px;color:#8f887d">地图组件没加载成功（需要联网）。可以用卡片里的「高德地图」按钮查看。</div>';return;}
+  _map=L.map('mapBox',{zoomControl:true,attributionControl:true});
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{
+    subdomains:'1234',maxZoom:18,
+    attribution:'&copy; 高德地图'
+  }).addTo(_map);
+  var pts=MAP_PTS[kind]||[],latlngs=[];
+  pts.forEach(function(p){
+    var m=L.marker([p[1],p[2]]).addTo(_map).bindPopup('<b>'+p[0]+'</b>');
+    latlngs.push([p[1],p[2]]);
+  });
+  if(latlngs.length){_map.fitBounds(latlngs,{padding:[40,40],maxZoom:kind==='disney'?16:13});}
+  setTimeout(function(){if(_map)_map.invalidateSize()},200);
+}
+function renderDisney(){
+  return '<div class="page-head"><p class="kicker">迪士尼详解</p><h1>怎么去 · 玩什么 · 吃什么</h1><p class="sub">12/15 周二 ｜ 一天刷完热门项目的全套信息</p></div>'+
+  '<div class="warn"><b>三句话版本：</b><br>1. 打车去（约 ¥100、40 分钟），别坐地铁浪费时间体力。<br>2. 开园立刻冲「疯狂动物城·热力追踪」，其次创极速光轮、飞越地平线。<br>3. 晚上 21:15 烟花，看完立刻走，别磨蹭。</div>'+
+
+  '<div class="info-card"><h3>🚕 怎么去</h3><ul>'+
+  '<li><b>出租车：</b>只能停在「西公交枢纽」D 廊（立交桥下），下车步行约 10 分钟到大门</li>'+
+  '<li><b>网约车：</b>定位「迪士尼网约车米奇区上下客点」，有 A/B/C 三条互通车道；也可定位「唐老鸭停车场」</li>'+
+  '<li><b>地铁 11 号线：</b>迪士尼站 1 号口出，步行约 8 分钟。人民广场过去要 8 号线→东方体育中心→11 号线，55–65 分钟</li>'+
+  '<li><b>回程：</b>11 号线往嘉定北方向末班 22:30。烟花结束后散场人流极大，站外会限流，<b>建议看完立刻往地铁走，或提前 10 分钟离场</b></li>'+
+  '<li><b>打车回程：</b>走到停车场上客点再叫车，响应更快；散场溢价可达 1.5–3 倍</li></ul></div>'+
+
+  '<div class="info-card"><h3>🎫 门票与早享卡</h3><ul>'+
+  '<li><b>一日票</b>：周二淡季档约 ¥475–539/人，实名制，带身份证原件</li>'+
+  '<li><b>早享卡</b>：约 ¥149，可提前 1 小时入园。想刷完四件套的话很值，能把热力追踪和创极速光轮一次拿下</li>'+
+  '<li><b>尊享卡（DPA）</b>：单项约 ¥110–240，按需买，不必提前</li>'+
+  '<li><b>预约等候卡</b>：高峰日「热力追踪」需在官方 App 里领，入园立刻领</li>'+
+  '<li><b>可带：</b>未开封零食、非玻璃水杯；<b>禁带：</b>自拍杆、三脚架（会被寄存）</li></ul></div>'+
+
+  '<div class="info-card"><h3>🎢 必玩项目排序</h3><ul>'+
+  '<li><b>A 档① 疯狂动物城·热力追踪</b> — 全球唯一园区，沉浸式警局追击，全园顶流。开园第一站</li>'+
+  '<li><b>A 档② 创极速光轮</b> — 摩托弹射过山车，全园排队最长之一，夜间光影最好</li>'+
+  '<li><b>A 档③ 飞越地平线</b> — 环幕飞行，常排 300 分钟，越早越好</li>'+
+  '<li><b>A 档④ 加勒比海盗·沉落宝藏之战</b> — 巨型环幕 + 全息，排队常 30 分钟内，性价比最高</li>'+
+  '<li><b>B 档</b>：七个小矮人矿山车、雷鸣山漂流、抱抱龙冲天赛车、太空幸会史迪奇</li>'+
+  '<li><b>省时技巧：</b>去动物城走「米奇大街→甜心糖果店右侧小路→城堡右侧→漫月食府→宝藏湾三岔口走中间」；热力追踪、矿山车、创极速光轮都有单人通道，排队减半但要分开坐</li></ul></div>'+
+
+  '<div class="info-card"><h3>🎭 演出时间（12 月参考，以当日 App 为准）</h3><ul>'+
+  '<li><b>米奇童话专列</b>（花车）：12:15、15:45，约 14 分钟</li>'+
+  '<li><b>奇梦之光幻影秀</b>（烟花）：约 21:15，周末可能加 20:00 场</li>'+
+  '<li><b>冬日巡游</b>（圣诞限定）：14:15、18:15</li>'+
+  '<li><b>米奇的奇妙飞雪时刻</b>：17:45、19:15</li>'+
+  '<li><b>圣诞树亮灯礼</b>：17:20</li>'+
+  '<li><b>风暴来临·杰克船长</b>（凡迭戈剧场）：每天 6–10 场，约 30 分钟</li>'+
+  '<li><b>冰雪奇缘·欢唱盛会</b>（林间剧场）：每天 6–10 场，约 20 分钟，室内可歇腿</li>'+
+  '<li><b>米奇妙游童话书</b>：需预约等候卡，28 分钟</li></ul></div>'+
+
+  '<div class="info-card"><h3>🍽️ 园内吃什么</h3><ul>'+
+  '<li><b>巴波萨烧烤</b>（宝藏湾）— 全园口碑最好，烤猪肋排配饭约 ¥120，和加勒比海盗相连</li>'+
+  '<li><b>部落丰盛堂</b>（探险岛）— ¥98 火鸡腿饭套餐含饮料，比单买 70 元火鸡腿划算且不排队</li>'+
+  '<li><b>漫月食府</b>（奇想花园）— 唯一纯中餐，东坡肉、蟹粉捞面，人均 ¥100</li>'+
+  '<li><b>皮诺丘乡村厨房</b>（梦幻世界）— 选择最全，座位多；<b>避雷北京烤鸭披萨</b></li>'+
+  '<li><b>皇家宴会厅</b>（城堡内）— 人均 ¥200–300，可与角色合影，预算够的话体验一次</li>'+
+  '<li><b>迪士尼小镇</b>（园外）— 餐厅更多，凭票当日可二次入园，但重新安检耗时</li>'+
+  '<li>园区套餐普遍 ¥80–100；扫码点单、到号取餐最省时</li></ul></div>'+
+
+  '<div class="info-card"><h3>📱 必备</h3><ul>'+
+  '<li><b>上海迪士尼度假区官方 App</b>：实时排队、演出时间表、预约等候卡、买尊享卡、找洗手间</li>'+
+  '<li>充电宝必带，一天拍照录像很耗电</li>'+
+  '<li>步数接近两万，穿最舒服的运动鞋</li>'+
+  '<li>12 月早晚冷，穿脱方便的外套 + 围巾；看烟花站一小时会冻</li></ul></div>'+
+
+  '<div class="info-card"><h3>🗺️ 园区示意</h3><p style="margin-bottom:10px">标了出入口和主要分区，点标记看名称。</p>'+
+  '<div id="disneyMapBox" class="map" style="height:400px"></div>'+
+  '<p style="margin-top:10px;font-size:12px;color:#8f887d">点位为示意，精确位置以官方 App 为准。</p></div>';
+}
 function renderInfo(){
   return '<div class="page-head"><p class="kicker">实用信息</p><h1>交通 · 预约 · 预算</h1><p class="sub">出发前看一遍，路上随查</p></div>'+
-  '<div class="warn"><b>三个必须提前做的事：</b><br>1. 迪士尼 11 月底开放 12 月票务后，立刻买 <b>12/15 周二</b> 的票。<br>2. <b>12/10 晚上 18:00</b> 抢 <b>12/17 周四</b> 的南京博物院票（提前 7 天放票，秒空）。<br>3. 人和馆静安寺店 <b>提前订位</b>，周末排到马路上。</div>'+
+  '<div class="warn"><b>三个必须提前做的事：</b><br>1. 迪士尼 11 月底开放 12 月票务后，立刻买 <b>12/15 周二</b> 的票；想刷完全部热门就加购早享卡。<br>2. <b>12/10 晚上 18:00</b> 抢 <b>12/17 周四</b> 的南京博物院票（提前 7 天放票，秒空）。<br>3. 人和馆静安寺店 <b>提前订位</b>，周末排到马路上。</div>'+
   '<div class="info-card"><h3>🚄 城际交通</h3><ul>'+
   '<li><b>去程</b>：惠州北 10:05 → 上海南 17:20（G3068，约 7h15）；广州南 → 上海虹桥约 7h</li>'+
   '<li><b>上海 → 南京</b>：上海站 → 南京南，约 1h20，班次很密</li>'+
   '<li><b>回程</b>：南京禄口 18:00 → 广州/惠州 20:20（约 2h20）</li>'+
-  '<li>TIPS：迪士尼那天建议打车（约 ¥100），省 30 分钟和体力</li></ul></div>'+
+  '<li>TIPS：迪士尼那天打车（约 ¥100），省 30 分钟和体力</li></ul></div>'+
   '<div class="info-card"><h3>🚇 市内动线速查</h3><ul>'+
   '<li><b>人民广场 → 迪士尼</b>：8 号线 → 东方体育中心 → 11 号线，55–65 分钟</li>'+
   '<li><b>南京东路 → 上博东馆</b>：2 号线 4 站 → 上海科技馆站</li>'+
@@ -381,11 +528,11 @@ function renderInfo(){
   '<div class="info-card"><h3>💰 预算参考（两人合计）</h3><p>'+
   '<b>大交通：</b>高铁约 ¥1,600 + 机票约 ¥1,400 ≈ ¥3,000<br>'+
   '<b>酒店 7 晚：</b>上海 4 晚 × ¥850 + 南京 3 晚 × ¥650 ≈ ¥5,350<br>'+
-  '<b>迪士尼：</b>2 张 ¥539 ≈ ¥1,100（+ 园内餐饮约 ¥400）<br>'+
+  '<b>迪士尼：</b>门票 2 张约 ¥1,100 + 园内餐饮约 ¥400 + 早享卡/交通约 ¥400<br>'+
   '<b>门票：</b>豫园 80 + 六朝 60 + 总统府 70 + 台城 60 + 红山 140 ≈ ¥410<br>'+
   '<b>餐饮：</b>8 天 × ¥400 ≈ ¥3,200<br>'+
-  '<b>市内交通：</b>约 ¥800<br>'+
-  '<b>合计：约 ¥14,300–15,500（人均 7,200–7,800）</b>，预算上限内有余量。</p></div>'+
+  '<b>市内交通：</b>约 ¥900<br>'+
+  '<b>合计：约 ¥14,700–16,000（人均 7,400–8,000）</b>，预算上限内有余量。</p></div>'+
   '<div class="info-card"><h3>⛅ 天气与穿衣</h3><p>12 月中旬上海白天 11–13℃、夜里 2–5℃；南京低 2–3℃。多阴天偶雨，湿冷。<br><b>带：</b>防风外套 + 薄羽绒、围巾、舒适的鞋（迪士尼和红山步数最多）、暖宝宝、伞。<br><b>雨天备选：</b>博物馆、百联ZX、商场都是室内；迪士尼带雨衣，烟花可能取消。</p></div>'+
   '<div class="info-card"><h3>📍 位置模拟（没 GPS 时点一下）</h3><p style="margin-bottom:8px">点一下模拟当前位置，卡片上会显示距离：</p>'+
   '<button class="loc-btn" onclick="setLocation(31.2380,121.4750);return false">🏙 人民广场</button>'+
@@ -431,15 +578,36 @@ function switchPage(id,el){
   if(el)el.classList.add('active');
   var m=document.getElementById('mainContent');
   pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
+  if(_map){_map.remove();_map=null;}
   if(routes[id])m.innerHTML=renderRoute(id);
-  else if(id==='dirShEat')m.innerHTML=renderDir(["大壶春（云南南路）","鲜得来（云南南路）","莱莱小笼","金强牛肉面（长寿路店）","人和馆·静安寺店","味香斋","小陶面馆","光头生煎（山阴路）","万寿斋"],"上海 · 必吃");
+  else if(id==='disney')m.innerHTML=renderDisney();
+  else if(id==='map')m.innerHTML=renderMap();
+  else if(id==='dirShEat')m.innerHTML=renderDir(["大壶春（云南南路）","鲜得来（云南南路）","莱莱小笼","金强牛肉面（长寿路店）","人和馆·静安寺店","绿波廊（豫园）","南翔馒头店（豫园）","味香斋","小陶面馆","沈大成（南京东路）","小绍兴（云南南路）","光头生煎（山阴路）","万寿斋","巴波萨烧烤（迪士尼）","部落丰盛堂（迪士尼）","漫月食府（迪士尼）","皮诺丘乡村厨房（迪士尼）"],"上海 · 必吃");
   else if(id==='dirShPlay')m.innerHTML=renderDir(["上海迪士尼乐园","上海博物馆东馆","豫园","外滩","百联ZX创趣场","武康路·安福路","上海动物园","田子坊","思南公馆","多伦路文化名人街"],"上海 · 逛玩");
-  else if(id==='dirNjEat')m.innerHTML=renderDir(["项记面馆（明瓦廊）","小潘记鸭血粉丝","蒋有记（老门东）","左师傅梅花糕","芳婆糕团店","李记清真馆","章云板鸭（升州路）"],"南京 · 必吃");
+  else if(id==='dirNjEat')m.innerHTML=renderDir(["项记面馆（明瓦廊）","小潘记鸭血粉丝","叶新鸭血粉丝","蒋有记（老门东）","左师傅梅花糕","芳婆糕团店","李记清真馆","章云板鸭（升州路）","鸡鸣汤包","南京大牌档（德基店）","韩复兴（湖南路）"],"南京 · 必吃");
   else if(id==='dirNjPlay')m.innerHTML=renderDir(["红山森林动物园","南京博物院","六朝博物馆","总统府","明城墙·台城段","玄武湖","颐和路公馆区","先锋书店（五台山总店）","老门东"],"南京 · 逛玩");
   else if(id==='info')m.innerHTML=renderInfo();
   currentPage=id;
-  setTimeout(function(){window.scrollTo(0,pageScrolls[id]||0);setTimeout(refreshAllChecks,80)},40);
+  setTimeout(function(){
+    window.scrollTo(0,pageScrolls[id]||0);
+    if(id==='map')showMap('sh',document.querySelector('.map-tabs button'));
+    if(id==='disney')showDisneyMap();
+    setTimeout(refreshAllChecks,80);
+  },40);
   initGeo();
+}
+function showDisneyMap(){
+  var box=document.getElementById('disneyMapBox');if(!box)return;
+  if(typeof L==='undefined'){box.innerHTML='<div style="padding:20px;font-size:13px;color:#8f887d">地图组件没加载成功（需要联网）。</div>';return;}
+  var m=L.map('disneyMapBox',{zoomControl:true});
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'&copy; 高德地图'}).addTo(m);
+  var ll=[];
+  MAP_PTS.disney.forEach(function(p){
+    L.marker([p[1],p[2]]).addTo(m).bindPopup('<b>'+p[0]+'</b>');
+    ll.push([p[1],p[2]]);
+  });
+  m.fitBounds(ll,{padding:[30,30],maxZoom:16});
+  setTimeout(function(){m.invalidateSize()},200);
 }
 document.addEventListener("DOMContentLoaded",function(){
   try{switchPage('d1',document.querySelector('nav a[href="#d1"]'));}catch(e){console.log("init err",e.message)}
