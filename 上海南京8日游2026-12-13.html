@@ -542,7 +542,7 @@ function linkCtrip(name){
 }
 function platLinks(name){
   var s=shops[name]||{};
-  var ctrip=s.tag==='hotel'?'<a class="ctrip" href="'+linkCtrip(name)+'" target="_blank" onclick="event.stopPropagation()">🏨 携程查价</a>':'';
+  var ctrip=s.tag==='hotel'?'<a class="ctrip" href="'+linkCtrip(name)+'" data-scheme="'+schemeCtrip(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">🏨 携程查价</a>':'';
   return '<div class="platform-links">'+
     ctrip+
     '<a class="gd" href="'+linkAMap(name)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德地图</a>'+
@@ -551,11 +551,26 @@ function platLinks(name){
   '</div>'
 }
 function deepLinkGo(a){
-  if(!isMobile())return true;
-  var s=a.dataset.scheme;if(!s)return true;
-  window.location=s;
-  setTimeout(function(){if(!document.hidden)window.location=a.href},2000);
+  if(!isMobile()||!a||!a.dataset.scheme)return true;
+  var scheme=a.dataset.scheme,w=null,hid=false;
+  var onVis=function(){if(document.hidden)hid=true};
+  document.addEventListener('visibilitychange',onVis);
+  // 用新窗口唤起 App：原页面不被替换，从 App 回来不需要按返回
+  try{w=window.open(scheme,'_blank')}catch(e){}
+  // 浏览器拦截弹窗时，退回原地跳转
+  if(!w){try{window.location=scheme}catch(e){}}
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',onVis);
+    if(hid||document.hidden)return;
+    try{if(w)w.close()}catch(e){}
+    window.location=a.href;
+  },1200);
   return false;
+}
+function b64enc(str){try{return btoa(unescape(encodeURIComponent(str)))}catch(e){return ''}}
+function schemeCtrip(name){
+  var web=linkCtrip(name);
+  return 'ctrip://wireless/h5?url='+encodeURIComponent(b64enc(web))+'&type=1';
 }
 function optsHtml(opts){
   var h='<div class="opts">';
@@ -616,7 +631,7 @@ function cardHtml(id){
   h+='<div class="short">'+s.desc.substring(0,64)+'…</div>';
   h+='<div class="meta">📍 '+s.addr+'<br>💰 '+s.price+' · 🕒 '+s.time+(s.rating?'<br>⭐ '+s.rating:'')+'</div>';
   if(s.tag==='hotel'){
-    h+='<div class="card-links"><a class="ctrip" href="'+linkCtrip(id)+'" target="_blank" onclick="event.stopPropagation()">🏨 携程查价</a>'+
+    h+='<div class="card-links"><a class="ctrip" href="'+linkCtrip(id)+'" data-scheme="'+schemeCtrip(id)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">🏨 携程查价</a>'+
        '<a href="'+linkAMap(id)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德</a></div>';
   }
   h+='</div>';
