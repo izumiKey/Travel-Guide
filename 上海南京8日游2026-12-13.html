@@ -33,6 +33,7 @@ nav a.planbtn{font-weight:700;color:#c9c2b4}
 nav a.planbtn.on{color:var(--gold);background:rgba(255,255,255,.06);border-left-color:var(--gold)}
 nav .hint{padding:16px 22px;font-size:11px;color:#6d7479;line-height:1.6;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}
 nav .hint b{color:var(--gold)}
+#navLinks{display:contents}
 main{margin-left:236px;flex:1;padding:36px 44px 80px;max-width:1040px}
 .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
 .page-head .ph-main{flex:1;min-width:220px}
@@ -144,14 +145,10 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 @media (max-width:900px){.grid,.pack-grid{grid-template-columns:1fr}}
 @media (max-width:768px){
   body{flex-direction:column}
-  nav{position:sticky;top:0;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;padding:8px 10px;gap:2px;overflow-x:auto;overflow-y:hidden;max-height:190px;box-shadow:0 2px 8px rgba(0,0,0,.18);align-items:center}
+  nav{position:sticky;top:0;width:100%;height:auto;max-height:none;flex-direction:row;flex-wrap:nowrap;align-items:center;padding:8px 6px;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:0 2px 8px rgba(0,0,0,.18)}
   nav .logo,nav .section,nav .hint{display:none}
-  nav a{padding:6px 11px;font-size:12px;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;border-radius:6px}
-  nav a.active{border-left:none;border-bottom-color:var(--gold)}
-  nav.collapsed{max-height:38px;padding:4px 10px;flex-wrap:nowrap;overflow:hidden}
-  nav.collapsed a{display:none}
-  nav.collapsed a.active{display:inline-block;font-size:12px;padding:3px 10px}
-  nav.collapsed::after{content:' ▾ 展开';font-size:11px;color:var(--gold);padding:3px 6px;white-space:nowrap;flex-shrink:0}
+  nav a{padding:7px 13px;font-size:12.5px;line-height:1.4;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;border-radius:8px;flex:0 0 auto}
+  nav a.active{border-left:none;border-bottom-color:var(--gold);background:rgba(255,255,255,.08)}
   main{margin-left:0;padding:22px 15px 60px}
   .page-head h1{font-size:23px}
   .timeline{padding-left:26px}
@@ -1056,6 +1053,7 @@ var pageScrolls={},currentPage='d1';
 function switchPage(id,el){
   document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('active')});
   if(el)el.classList.add('active');
+  if(el&&window.innerWidth<=768){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
   var m=document.getElementById('mainContent');
   pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
   if(_map){_map.remove();_map=null;}
@@ -1115,22 +1113,7 @@ document.addEventListener("DOMContentLoaded",function(){
     switchPage(currentPage,document.querySelector('nav a[href="#'+currentPage+'"]')||document.querySelector('nav a'));
   }catch(e){console.log("init err",e.message)}
 });
-(function(){
-  var ls=0,mx=0,th=0,nav=null;
-  function onScroll(){
-    if(window._modalOpen)return;
-    if(!nav)nav=document.querySelector('nav');
-    if(!nav||window.innerWidth>768)return;
-    var st=window.pageYOffset||document.documentElement.scrollTop;
-    if(st===ls)return;if(st>mx)mx=st;ls=st;
-    var now=Date.now();if(now-th<60)return;th=now;
-    if(st<=20){nav.classList.remove('collapsed');mx=st}
-    else if(st>60&&st>=mx-5){nav.classList.add('collapsed')}
-    else if(st<mx-35){nav.classList.remove('collapsed');mx=st}
-  }
-  window.addEventListener('scroll',onScroll,{passive:true});
-  window._resetScroll=function(){ls=0;mx=0};
-})();
+
 </script>
 </body>
 </html>
