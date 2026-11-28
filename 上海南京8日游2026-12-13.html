@@ -84,6 +84,7 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .card-links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .card-links a{font-size:11px;padding:4px 10px;border-radius:12px;text-decoration:none;background:#f4f0e8;color:#6b6459;border:1px solid var(--line);font-weight:600}
 .card-links a.ctrip{background:#e8f1ff;color:#1a6ee0;border-color:#c3ddf7}
+.card-links a.ap{background:#f1f4f8;color:#33475b;border-color:#cdd6e0}
 .card-links a:hover{filter:brightness(.97)}
 .tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:9px;font-weight:700;margin-left:4px;vertical-align:1px}
 .tag-food{background:var(--accent-soft);color:var(--accent)}
@@ -141,6 +142,7 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
 .platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
 .platform-links a.gd{background:#eef6ff;color:#2b6cb0;border-color:#c3ddf7}
+.platform-links a.ap{background:#f1f4f8;color:#33475b;border-color:#cdd6e0}
 @media (max-width:900px){.grid,.pack-grid{grid-template-columns:1fr}}
 @media (max-width:768px){
   body{flex-direction:column}
@@ -540,6 +542,26 @@ function linkAMap(name){
   var s=shops[name];if(!s||!s.lat)return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
   return 'https://uri.amap.com/marker?position='+s.lng+','+s.lat+'&name='+encodeURIComponent(name)+'&src=travelguide&coordinate=gaode&callnative=1';
 }
+// iPadOS 13 起 iPad 也报 Macintosh，所以 Mac 一并算进来
+function isApple(){return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent||'')}
+function appleUrl(name,lat,lng){
+  if(lat)return 'https://maps.apple.com/?q='+encodeURIComponent(name)+'&ll='+lat+','+lng+'&z=17';
+  return 'https://maps.apple.com/?q='+encodeURIComponent(name);
+}
+function linkApple(name){
+  var s=shops[name]||{};
+  return appleUrl(name,s.lat,s.lng);
+}
+function appleA(name,cls,label){
+  if(!isApple())return '';
+  return '<a class="'+cls+'" href="'+linkApple(name)+'" target="_blank" onclick="event.stopPropagation()">'+label+'</a>';
+}
+// 地图气泡里的跳转用点位自带坐标，不一定有对应的 shops 记录
+function mapPopup(name,lat,lng){
+  var h='<b>'+name+'</b>';
+  if(isApple())h+='<br><a href="'+appleUrl(name,lat,lng)+'" target="_blank">在苹果地图打开</a>';
+  return h;
+}
 // 携程酒店 ID：有 ID 就直接开详情页，没有才退回关键词搜索
 var HOTEL_ID={
   "宓亚酒店（徐家汇交大店）":"110604905",
@@ -570,6 +592,7 @@ function platLinks(name){
   return '<div class="platform-links">'+
     ctrip+
     '<a class="gd" href="'+linkAMap(name)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德地图</a>'+
+    appleA(name,'ap','🍎 苹果地图')+
     '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">📕 小红书</a>'+
     '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">⭐ 大众点评</a>'+
   '</div>'
@@ -660,7 +683,8 @@ function cardHtml(id){
   h+='<div class="meta">📍 '+s.addr+'<br>💰 '+s.price+' · 🕒 '+s.time+(s.rating?'<br>⭐ '+s.rating:'')+'</div>';
   if(s.tag==='hotel'){
     h+='<div class="card-links"><a class="ctrip" href="'+linkCtrip(id)+'" data-scheme="'+schemeCtrip(id)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">🏨 携程查价</a>'+
-       '<a href="'+linkAMap(id)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德</a></div>';
+       '<a href="'+linkAMap(id)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德</a>'+
+       appleA(id,'ap','🍎 苹果地图')+'</div>';
   }
   h+='</div>';
   return h;
@@ -813,7 +837,7 @@ function showMap(kind,btn){
   L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'&copy; 高德地图'}).addTo(_map);
   var pts=MAP_PTS[kind]||[],latlngs=[];
   pts.forEach(function(p){
-    L.marker([p[1],p[2]]).addTo(_map).bindPopup('<b>'+p[0]+'</b>');
+    L.marker([p[1],p[2]]).addTo(_map).bindPopup(mapPopup(p[0],p[1],p[2]));
     latlngs.push([p[1],p[2]]);
   });
   if(kind==='sh'){
@@ -1134,7 +1158,7 @@ function showHongshanMap(){
   L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'&copy; 高德地图'}).addTo(m);
   var pts=[['北门（1号线红山动物园站）',32.0925,118.7760],['大熊猫馆',32.0940,118.7770],['中国猫科馆',32.0910,118.7790],['冈瓦纳',32.0870,118.7800],['美食广场·长颈鹿区',32.0850,118.7830],['非洲之歌',32.0800,118.7870],['唐家河',32.0810,118.7850],['南门（南京站）',32.0780,118.7900]];
   var ll=[];
-  pts.forEach(function(p){L.marker([p[1],p[2]]).addTo(m).bindPopup('<b>'+p[0]+'</b>');ll.push([p[1],p[2]])});
+  pts.forEach(function(p){L.marker([p[1],p[2]]).addTo(m).bindPopup(mapPopup(p[0],p[1],p[2]));ll.push([p[1],p[2]])});
   m.fitBounds(ll,{padding:[30,30],maxZoom:16});
   setTimeout(function(){m.invalidateSize()},200);
 }
@@ -1145,7 +1169,7 @@ function showDisneyMap(){
   L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'&copy; 高德地图'}).addTo(m);
   var ll=[];
   MAP_PTS.disney.forEach(function(p){
-    L.marker([p[1],p[2]]).addTo(m).bindPopup('<b>'+p[0]+'</b>');
+    L.marker([p[1],p[2]]).addTo(m).bindPopup(mapPopup(p[0],p[1],p[2]));
     ll.push([p[1],p[2]]);
   });
   m.fitBounds(ll,{padding:[30,30],maxZoom:16});
