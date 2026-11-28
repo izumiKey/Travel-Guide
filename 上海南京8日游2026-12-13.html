@@ -118,6 +118,9 @@ h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;paddi
 .map-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .map-tabs button{padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600}
 .map-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.day-choice{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.day-choice button{padding:9px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600;font-family:inherit}
+.day-choice button.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .map{height:460px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:1}
 .leaflet-popup-content{font-size:12.5px;line-height:1.6}
 .pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -276,7 +279,18 @@ const shops = {
   "府上酒店（新街口总统府店）":{tag:"hotel",cuisine:"品质酒店",addr:"玄武区中山东路147号（大行宫站步行200–300米）",time:"入住14:00 / 退房12:00",price:"约¥320起",rating:"携程4.7（2500+条）·99%推荐",ac:"✅",sit:"✅",desc:"2025 年开业，121 间房，12–21 层高空城景和总统府景观房。最大卖点是<b>130+ 种中西自助早餐</b>（盐水鸭、鸭血粉丝汤被反复点名），还有健身房、洗衣房、行政酒廊。去六朝博物馆和总统府步行可达。",must:"130+种早餐·总统府景观房",lat:32.0445,lng:118.7920,c:9},
   "云帆空中花园酒店":{tag:"hotel",cuisine:"设计酒店",addr:"秦淮区户部街33号天之都大厦37楼",time:"入住14:00 / 退房12:00",price:"约¥175–230",rating:"携程4.7（1129条）·Trip 9.4",ac:"✅",sit:"✅",desc:"2025 年开业，只有 30 间房。37 层高空夜景、顶楼露台花园，拍照很出片，智能客控、徕芬吹风机。<b>不含早餐</b>。位置在新街口和夫子庙之间，两边都能走过去。",must:"高空夜景·露台花园·性价比",lat:32.0370,lng:118.7870,c:9},
   "清沐·礼酒店（步行街总统府店）":{tag:"hotel",cuisine:"品质连锁",addr:"秦淮区常府街58号",time:"入住14:00 / 退房12:00",price:"约¥105–300",rating:"携程4.6（376条）",ac:"✅",sit:"✅",desc:"2025 年开业，智能马桶、投屏电视、零压床垫、家庭房。<b>不含早餐</b>、不收押金，是这一带最便宜的 2025 新店。缺点：部分房型无窗。",must:"便宜·智能房·部分无窗",lat:32.0330,lng:118.7850,c:9},
-  "全季·朝天宫地铁站店":{tag:"hotel",cuisine:"品质连锁",addr:"秦淮区近朝天宫地铁站250米",time:"入住14:00 / 退房12:00",price:"约¥300–450",rating:"Trip 9.5（1854条）·卫生9.5",ac:"✅",sit:"✅",desc:"<b>2024 年翻新</b>（不是刚装修，甲醛最稳），9.5 分。房间干净、干湿分离、一楼自助洗衣烘干，早餐有鸭血粉丝汤。缺点：隔音一般。",must:"2024翻新·9.5分·洗衣房",lat:32.0340,lng:118.7700,c:9}
+  "全季·朝天宫地铁站店":{tag:"hotel",cuisine:"品质连锁",addr:"秦淮区近朝天宫地铁站250米",time:"入住14:00 / 退房12:00",price:"约¥300–450",rating:"Trip 9.5（1854条）·卫生9.5",ac:"✅",sit:"✅",desc:"<b>2024 年翻新</b>（不是刚装修，甲醛最稳），9.5 分。房间干净、干湿分离、一楼自助洗衣烘干，早餐有鸭血粉丝汤。缺点：隔音一般。",must:"2024翻新·9.5分·洗衣房",lat:32.0340,lng:118.7700,c:9},
+  "留园":{tag:"spot",cuisine:"古典园林",addr:"姑苏区留园路338号",time:"7:30–17:00｜16:30 停止入园",price:"¥45（淡季·需预约）",ac:"❌",sit:"✅",desc:"中国四大名园之一，靠建筑的空间开合和冠云峰出名。园子比拙政园小，游人也少一截，冬天走很安静。<b>实名预约，现场不卖票</b>。",must:"冠云峰·五峰仙馆·曲廊",lat:31.3236,lng:120.5902,c:5},
+  "拙政园":{tag:"spot",cuisine:"古典园林",addr:"姑苏区东北街178号",time:"7:30–17:00｜16:30 停止入园",price:"¥70（淡季·需预约）",ac:"❌",sit:"✅",desc:"四大名园之首，水面占了三分之一，远香堂、小飞虹、见山楼都在这。名气最大所以人也最多，开园头一小时和闭园前最舒服。",must:"远香堂·小飞虹·见山楼",lat:31.3255,lng:120.6294,c:5},
+  "苏州博物馆":{tag:"spot",cuisine:"博物馆",addr:"姑苏区东北街204号（拙政园西侧一墙之隔）",time:"9:00–17:00｜16:00 停止入馆·周一闭馆",price:"免费（需实名预约）",ac:"✅",sit:"✅",desc:"贝聿铭的封山之作，把苏州的白墙灰瓦拆成几何片重新拼起来，片石假山那面墙值得专门站一会儿。镇馆的是秘色瓷莲花碗和真珠舍利宝幢。<b>免费但要抢</b>：提前 7 天早上 8:00 放票。",must:"秘色瓷莲花碗·真珠舍利宝幢·片石假山",lat:31.3252,lng:120.6280,c:5},
+  "平江路历史街区":{tag:"spot",cuisine:"历史街区",addr:"姑苏区平江路（北接拙政园，南到干将东路）",time:"全天｜小景点 9:00–17:00",price:"街区免费",ac:"❌",sit:"✅",desc:"一条 1.6 公里的老街，河街并行、桥巷交错，是苏州古城保存最完整的一段。主街已经商业化了，往两边支巷钻才好看——大儒巷、悬桥巷、中张家巷里还住着本地人。",must:"悬桥巷·大儒巷·中张家巷·河边茶馆",lat:31.3195,lng:120.6300,c:5},
+  "耦园":{tag:"spot",cuisine:"古典园林",addr:"姑苏区仓街小新桥巷6号",time:"7:30–17:00｜16:30 停止入园",price:"¥20（淡季）",ac:"❌",sit:"✅",desc:"三面临河、一宅两园，苏州唯一一座「夫妻园」。体量小、游客少，十几分钟能走完，冬天有蜡梅。就在平江路东侧的巷子里，顺路进来看看不亏。",must:"东西两园·听橹楼·临河长廊",lat:31.3178,lng:120.6340,c:5},
+  "裕兴记（西北街总店）":{tag:"food",cuisine:"苏式汤面",addr:"姑苏区西北街11号（苏州博物馆正对面）",time:"6:30–20:00",price:"¥25–40（蟹粉面¥98–138）",ac:"✅",sit:"✅",desc:"苏式汤面里名气最大的一家，就在苏博门口。12 月正当蟹粉面的季节，不想花那个钱就点焖肉面或虾仁面，二三十块一样好吃。午市 11:30 后开始排，赶 12:30 前入座基本不用等。",must:"蟹粉面（12月）·焖肉面·虾仁面",lat:31.3270,lng:120.6265,c:5},
+  "东吴苏锦记（平江路店）":{tag:"food",cuisine:"苏式糖水",addr:"姑苏区平江路285号",time:"10:00–21:00",price:"¥10–15",ac:"✅",sit:"✅",desc:"苏式绿豆汤的代表店。和广州的绿豆沙完全是两回事——绿豆和糯米分开蒸熟放凉，加蜜枣、冬瓜糖、芸豆、青红丝，冲冰镇薄荷水，汤清料散，第一口会觉得像「薄荷水泡饭」。<b>关键是全年营业</b>，冬天也喝得到。",must:"苏式绿豆汤·鸡头米糖水",lat:31.3185,lng:120.6295,c:5},
+  "松鹤楼（观前店）":{tag:"food",cuisine:"苏帮菜",addr:"姑苏区太监弄72号",time:"11:00–13:30 / 17:00–20:30",price:"¥150–200",rating:"苏帮菜老字号",ac:"✅",sit:"✅",desc:"乾隆年间的老字号，苏帮菜的门面。松鼠鳜鱼、响油鳝糊是招牌，口味偏甜，可以点单时说一声少糖。<b>饭点不订位要排 1–2 小时</b>，提前打 0512-67700688。",must:"松鼠鳜鱼·响油鳝糊·樱桃肉",lat:31.3105,lng:120.6205,c:5},
+  "得月楼（观前店）":{tag:"food",cuisine:"苏帮菜",addr:"姑苏区太监弄43号",time:"11:00–13:30 / 17:00–20:30",price:"¥148–200",rating:"苏帮菜老字号",ac:"✅",sit:"✅",desc:"和松鹤楼隔 100 米，明代就有的招牌，两家常年打对台。蜜汁火方、枣泥拉糕值得点。哪家订到去哪家，电话 0512-65222230。",must:"松鼠桂鱼·蜜汁火方·枣泥拉糕",lat:31.3108,lng:120.6198,c:5},
+  "吴门人家（潘儒巷店）":{tag:"food",cuisine:"苏帮菜",addr:"姑苏区东潘儒巷38号（拙政园停车场对面）",time:"11:00–13:30 / 17:00–20:30",price:"¥95",rating:"不用订位",ac:"✅",sit:"✅",desc:"<b>没订到松鹤楼就吃这家</b>。开在清代三进老宅里，做家常苏帮菜，价格只有松鹤楼的一半，响油鳝糊、樱桃肉、清炒虾仁都稳。离苏博和拙政园步行 5 分钟，逛完直接过来。",must:"响油鳝糊·樱桃肉·清炒虾仁",lat:31.3218,lng:120.6294,c:5},
+  "新聚丰（太监弄店）":{tag:"food",cuisine:"苏帮菜",addr:"姑苏区太监弄9号五芳斋2楼",time:"11:00–13:30 / 17:30–22:30",price:"¥100–200",rating:"不用订位",ac:"✅",sit:"✅",desc:"本地人聚餐的老馆子，普通点菜不用订位，只有三件子这类大菜要预订。位置就在太监弄，和松鹤楼、得月楼同一条街，那两家满座就来这家。",must:"响油鳝糊·清炒河虾仁·樱桃肉",lat:31.3110,lng:120.6215,c:5}
 };
 const HOTELS_SH=["宓亚酒店（徐家汇交大店）","亚朵·徐家汇体育场店（V4.0）","亚朵·徐家汇斜土路店","亚朵·徐家汇文定路店","亚朵X·交通大学店","全季·江苏路地铁站店"];
 const HOTELS_NJ=["清沐·礼酒店（金陵中环店）","府上酒店（新街口总统府店）","云帆空中花园酒店","清沐·礼酒店（步行街总统府店）","全季·朝天宫地铁站店"];
@@ -416,7 +430,7 @@ const routes6 = {
     {t:"18:00",w:"🍽️ 帅帅家常菜（长乐路店）",d:"从武康路打车约 10 分钟，或 10 号线到陕西南路站步行 5 分钟。外婆红烧肉、罗宋汤必点。<b>提前 1–2 周订位</b>",shop:"帅帅家常菜（长乐路店）"},
     {t:"19:45",w:"🚶 回酒店",d:"10 号线 陕西南路→交通大学 4 站直达，约 10 分钟",tr:1}
   ]},
-  d5:{title:"D5 · 朱家角水乡",sub:"12/17 周四 ｜ 出城一天，看水乡、吃古镇小吃，节奏比市区慢",items:[
+  d5:{title:"D5 · 朱家角水乡",sub:"12/17 周四 ｜ 二选一：水乡古镇，或苏州园林一日游——上面可以切换",items:[
     {t:"08:30",w:"🥟 早餐 · 三选一",d:"",opts:["<b>番禺路/新华路早餐摊</b>：酒店周边","<b>小陶面馆</b>：葱油拌面，嘉善路","<b>酒店楼下</b>：吃完再出发"]},
     {t:"09:15",w:"🚇 去朱家角",d:"10 号线 交通大学→虹桥火车站（约 22 分钟），换 17 号线→朱家角（约 12 分钟）。总约 40 分钟＋步行",tr:1},
     {t:"10:15",w:"🏘️ 朱家角古镇",d:"上海最大最完整的水乡。街区免费，放生桥、北大街、大清邮局都在免费区。人比想象中少，冬天更清静",shop:"朱家角古镇"},
@@ -426,6 +440,25 @@ const routes6 = {
     {t:"16:45",w:"🏨 回酒店休息",d:"走了一天，先躺一会儿",tr:1},
     {t:"18:00",w:"🍽️ 红房子西菜馆",d:"淮海中路 845 号，10 号线 4 站到陕西南路。1935 年的海派法式西餐，烙蜗牛和烙蛤蜊是独创",shop:"红房子西菜馆"},
     {t:"20:00",w:"🚇 回酒店",d:"10 号线 陕西南路→交通大学 4 站直达",tr:1}
+  ]},
+  d5sz:{title:"D5 · 苏州一日游",sub:"12/17 周四 ｜ 高铁当日往返：留园 → 苏帮菜 → 平江路。拙政园和苏博可以现场再决定去不去",items:[
+    {t:"07:30",w:"🥟 起床 · 早餐",d:"酒店周边吃，或者买两个包子带上高铁",tr:1},
+    {t:"08:35",w:"🚇 去虹桥火车站",d:"10 号线 交通大学→虹桥火车站，约 40 分钟。走虹桥别走上海站，虹桥车次多得多",tr:1},
+    {t:"09:15",w:"🚄 买到苏州站",d:"虹桥到苏州每天 50 多班、十几分钟一趟，不用提前掐点。二等座 ¥31–41，车程 25–35 分钟。<b>认准「苏州站」，别买苏州北</b>",tr:1},
+    {t:"10:05",w:"🚇 苏州站 → 石路站",d:"2 号线 2 站，1 号口出来沿留园路步行 1 公里；不想走就打车 ¥13–20",tr:1},
+    {t:"10:35",w:"🏯 留园（重点）",d:"1.5 小时。四大名园里人最少的一个，冬天的曲廊、冠云峰都好拍。<b>要提前预约，现场不卖票</b>",shop:"留园"},
+    {t:"12:05",w:"🚕 打车去东北街",d:"约 20 分钟 ¥25–35。这一段地铁要绕，打车最省事",tr:1},
+    {t:"12:30",w:"🍜 午餐 · 裕兴记（西北街总店）",d:"苏博正对面，12 月正好是蟹粉面的季节。赶在 12:30 高峰前入座，人均 25–40（蟹粉面另算）",shop:"裕兴记（西北街总店）"},
+    {t:"13:30",w:"🏯 拙政园（可删）",d:"1 小时 20 分。跟留园都是园林，连着看容易腻，可以到门口再决定",shop:"拙政园"},
+    {t:"15:00",w:"🏛️ 苏州博物馆（可删）",d:"1 小时，主要看贝聿铭的建筑和秘色瓷。<b>16:00 停止入馆</b>，免费但要提前 7 天抢票",shop:"苏州博物馆"},
+    {t:"16:10",w:"🌿 耦园（可删）",d:"16:30 前必须入园。三面临河的小园子，十几分钟走完，很清静",shop:"耦园"},
+    {t:"17:00",w:"🏘️ 平江路历史街区",d:"主街商业化重，往大儒巷、悬桥巷、中张家巷钻才是老苏州",shop:"平江路历史街区"},
+    {t:"17:20",w:"🥣 东吴苏锦记 苏式绿豆汤",d:"平江路 285 号，¥10–15。冬天还开着的绿豆汤店不多，这家常年营业",shop:"东吴苏锦记（平江路店）"},
+    {t:"17:50",w:"🍽️ 晚餐 · 松鹤楼（观前店）",d:"响油鳝糊、松鼠鳜鱼，人均 150–200。<b>务必提前订位 0512-67700688</b>；同街 100 米还有得月楼",shop:"松鹤楼（观前店）"},
+    {t:"",w:"🔄 没订到位的两个备选",d:"都不用订位：<b>吴门人家（东潘儒巷 38 号）</b>人均 ¥95，离平江路最近；<b>新聚丰（太监弄 9 号）</b>人均 100–200，就在松鹤楼同一条街"},
+    {t:"19:00",w:"🚇 察院场站 → 苏州站",d:"4 号线 2 站，约 6 分钟",tr:1},
+    {t:"19:30",w:"🚄 高铁返沪",d:"买 19:00 之后任意一班，末班约 22:30。苏州站→虹桥 25–35 分钟",tr:1},
+    {t:"20:15",w:"🚇 虹桥 → 酒店",d:"10 号线直达交通大学，约 40 分钟",tr:1}
   ]},
   d6:{title:"D6 · 虹口 · 返程",sub:"12/18 周五 ｜ 山阴路早餐 → 多伦路 → 虹口老弄堂 → 飞机回",items:[
     {t:"07:50",w:"🚇 去山阴路",d:"11 号线 3 站到曹杨路，换 3 号线 5 站到虹口足球场，约 25 分钟",tr:1},
@@ -443,6 +476,19 @@ const routes6 = {
 };
 
 var PLAN=(function(){try{var p=localStorage.getItem("shnj2026_plan");return (p==="8d"||p==="6d")?p:"8d"}catch(e){return "8d"}})();
+// 6 日版 D5 二选一：zj=朱家角，sz=苏州
+var D5CHOICE=(function(){try{return localStorage.getItem("shnj2026_d5")==="sz"?"sz":"zj"}catch(e){return "zj"}})();
+function setD5(v){
+  D5CHOICE=v;try{localStorage.setItem("shnj2026_d5",v)}catch(e){}
+  switchPage('d5',document.querySelector('nav a[href="#d5"]'));
+}
+function d5ChoiceBar(k){
+  if(k!=='d5'||PLAN!=='6d')return '';
+  return '<div class="day-choice">'+
+    '<button type="button" class="'+(D5CHOICE!=='sz'?'on':'')+'" onclick="setD5(\'zj\')">🏘️ 朱家角水乡</button>'+
+    '<button type="button" class="'+(D5CHOICE==='sz'?'on':'')+'" onclick="setD5(\'sz\')">🏯 苏州一日游</button>'+
+  '</div>';
+}
 function routesFor(){return PLAN==="8d"?routes8:routes6}
 function planLabel(){return PLAN==="8d"?"上海 + 南京 8日":"上海 6日"}
 
@@ -534,9 +580,12 @@ function setLocation(lat,lng,label){
   saveLoc();refreshDist();locBarRefresh();togglePreset(false);
 }
 function cityOf(id){var s=shops[id];return (s&&s.c)||1}
-function linkXHS(name){var city=cityOf(name)===9?"南京":"上海";return 'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' '+city)+'&type=51'}
-function schemeXHS(name){var city=cityOf(name)===9?"南京":"上海";return 'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' '+city)}
-function linkDP(name){return 'https://www.dianping.com/search/keyword/'+cityOf(name)+'/0_'+encodeURIComponent(name)}
+function cityName(id){var c=cityOf(id);return c===9?"南京":c===5?"苏州":"上海"}
+function linkXHS(name){return 'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' '+cityName(name))+'&type=51'}
+function schemeXHS(name){return 'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' '+cityName(name))}
+// 大众点评的城市 ID 和本文件的内部代号不是一套：上海1 / 南京9 / 苏州6
+var DP_CITY={1:1,5:6,9:9};
+function linkDP(name){return 'https://www.dianping.com/search/keyword/'+(DP_CITY[cityOf(name)]||1)+'/0_'+encodeURIComponent(name)}
 function schemeDP(name){return 'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
 function linkAMap(name){
   var s=shops[name];if(!s||!s.lat)return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
@@ -633,8 +682,11 @@ function qBadge(it){
   return ' <span class="q-badge'+(it.fast?' fast':'')+'">排队 '+it.q+'</span>';
 }
 function renderRoute(k){
-  var r=routesFor()[k],h='';
+  var r=routesFor()[k];
+  if(k==='d5'&&PLAN==='6d'&&D5CHOICE==='sz')r=routes6.d5sz;
+  var h='';
   h+='<div class="page-head"><p class="kicker">'+(PLAN==='8d'?'SHANGHAI · NANJING 2026.12.13–12.20':'SHANGHAI 2026.12.13–12.18')+'</p><h1>'+r.title+'</h1><p class="sub">'+r.sub+'</p></div>';
+  h+=d5ChoiceBar(k);
   h+=locBarHtml();
   h+='<div class="progress-wrap"><span class="label" id="progressTxt">0 / 0 已完成</span><div class="bar"><i id="progressFill"></i></div></div>';
   h+='<div class="timeline">';
@@ -1078,7 +1130,7 @@ function renderNav(){
     h+=navA('d3','D3 · 迪士尼');
     h+=navA('disney','🎢 迪士尼详解');
     h+=navA('d4','D4 · 机动日 · 徐汇');
-    h+=navA('d5','D5 · 朱家角水乡');
+    h+=navA('d5','D5 · 朱家角 / 苏州');
     h+=navA('d6','D6 · 虹口 · 返程');
   }
   h+='<div class="section">地图与目录</div>';
