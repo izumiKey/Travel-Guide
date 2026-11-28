@@ -532,13 +532,29 @@ function linkAMap(name){
   var s=shops[name];if(!s||!s.lat)return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name);
   return 'https://uri.amap.com/marker?position='+s.lng+','+s.lat+'&name='+encodeURIComponent(name)+'&src=travelguide&coordinate=gaode&callnative=1';
 }
+// 携程酒店 ID：有 ID 就直接开详情页，没有才退回关键词搜索
+var HOTEL_ID={
+  "宓亚酒店（徐家汇交大店）":"110604905",
+  "亚朵·徐家汇体育场店（V4.0）":"125233822",
+  "亚朵·徐家汇斜土路店":"131807522",
+  "亚朵·徐家汇文定路店":"1525186",
+  "亚朵X·交通大学店":"70871287",
+  "全季·江苏路地铁站店":"1166920",
+  "清沐·礼酒店（金陵中环店）":"129942894",
+  "府上酒店（新街口总统府店）":"130865239",
+  "云帆空中花园酒店":"125761703",
+  "清沐·礼酒店（步行街总统府店）":"128206754",
+  "全季·朝天宫地铁站店":"4066900"
+};
+function ctripDates(name){
+  return cityOf(name)===9?{ci:'2026-12-17',co:'2026-12-20'}:{ci:'2026-12-13',co:'2026-12-17'};
+}
 function linkCtrip(name){
+  var d=ctripDates(name),id=HOTEL_ID[name];
+  if(id)return 'https://hotels.ctrip.com/hotels/'+id+'.html?checkin='+d.ci+'&checkout='+d.co;
   var isNj=cityOf(name)===9;
-  var cityId=isNj?12:2;
-  var ci=isNj?'2026-12-17':'2026-12-13';
-  var co=isNj?'2026-12-20':'2026-12-17';
   var kw=name.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
-  return 'https://hotels.ctrip.com/hotels/list?flexType=1&cityId='+cityId+'&provinceId=0&districtId=0&countryId=1&checkin='+ci+'&checkout='+co+'&keyword='+encodeURIComponent(kw);
+  return 'https://hotels.ctrip.com/hotels/list?flexType=1&cityId='+(isNj?12:2)+'&provinceId=0&districtId=0&countryId=1&checkin='+d.ci+'&checkout='+d.co+'&keyword='+encodeURIComponent(kw);
 }
 function platLinks(name){
   var s=shops[name]||{};
@@ -569,8 +585,12 @@ function deepLinkGo(a){
 }
 function b64enc(str){try{return btoa(unescape(encodeURIComponent(str)))}catch(e){return ''}}
 function schemeCtrip(name){
-  var web=linkCtrip(name);
-  return 'ctrip://wireless/h5?url='+encodeURIComponent(b64enc(web))+'&type=1';
+  var d=ctripDates(name),id=HOTEL_ID[name];
+  var url=id
+    ?'https://m.ctrip.com/html5/hotel/hoteldetail/'+id+'.html?checkIn='+d.ci+'&checkOut='+d.co+'&adult=2&crn=1'
+    :'https://m.ctrip.com/webapp/hotel/hotellist?cityId='+(cityOf(name)===9?12:2)+'&checkIn='+d.ci+'&checkOut='+d.co+'&adult=2&crn=1';
+  // 携程官方格式要求原始 base64，只有 + 需要转义避免被当成空格
+  return 'ctrip://wireless/h5?url='+b64enc(url).replace(/\+/g,'%2B')+'&type=1';
 }
 function optsHtml(opts){
   var h='<div class="opts">';
