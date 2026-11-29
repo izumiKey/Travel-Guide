@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>佛山一日游 | 永恒之辉特展</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{
+  --bg:#f6f3ed; --card:#fffdf8; --ink:#23272e; --muted:#8f887d; --line:#e6dfd2;
+  --accent:#b3472f; --accent-deep:#8f3724; --accent-soft:#f6e7e1;
+  --green:#2f6d5a; --green-soft:#e3efe9;
+  --gold:#a97f34; --gold-soft:#f6ecd8;
+  --nav-bg:#1c2126; --nav-ink:#9aa0a6;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(35,39,46,.05),0 10px 28px rgba(35,39,46,.07);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;display:flex;min-height:100vh}
+nav{width:236px;background:var(--nav-bg);color:var(--nav-ink);position:fixed;top:0;left:0;height:100vh;padding:26px 0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+nav .logo{padding:0 22px 20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+nav .kicker{font-size:10px;letter-spacing:2.4px;color:var(--gold);font-weight:700}
+nav .brand{font-family:var(--serif);font-size:19px;color:#f2ede4;font-weight:700;margin-top:4px;letter-spacing:.5px}
+nav .date{font-size:11px;color:#7d8388;margin-top:3px;letter-spacing:.6px}
+nav .section{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#5f666c;padding:16px 22px 6px;font-weight:700}
+nav a{display:block;padding:8px 22px;color:#a7adb3;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.15s}
+nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
+nav a.active{color:#fff;border-left-color:var(--gold);background:rgba(255,255,255,.07)}
+nav .hint{padding:16px 22px;font-size:11px;color:#6d7479;line-height:1.6;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}
+nav .hint b{color:var(--gold)}
+#navLinks{display:contents}
+main{margin-left:236px;flex:1;padding:36px 44px 80px;max-width:1040px}
+.page-head{margin-bottom:22px}
+.planbar{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
+.planbar-title{display:none}
+.plan-switch{display:inline-flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:3px;width:100%}
+.plan-switch button{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:#a7adb3;padding:7px 10px;border-radius:18px;cursor:pointer;white-space:nowrap;transition:.15s}
+.plan-switch button:hover{color:#fff}
+.plan-switch button.on{background:var(--gold);color:#231f1a;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.page-head .kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:6px}
+.page-head h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.5px;line-height:1.25}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.progress-wrap{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:20px;box-shadow:var(--shadow)}
+.progress-wrap .label{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600}
+.progress-wrap .bar{flex:1;height:7px;background:#eee8dc;border-radius:4px;overflow:hidden}
+.progress-wrap .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:4px;transition:width .35s ease}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--line),#ded5c4);border-radius:1px}
+.tl-item{position:relative;margin-bottom:12px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.tl-item.clickable{border-left:3px solid var(--accent);cursor:pointer;transition:.15s}
+.tl-item.clickable:hover{transform:translateX(2px)}
+.tl-item.checkable{border-left:3px solid var(--accent)}
+.tl-item.plain{border-left:3px solid #ddd4c4}
+.tl-item.plain .time{color:#a99a7c}
+.tl-item .time{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.tl-item .what{font-weight:600;font-size:14.5px;margin-top:1px}
+.tl-item .detail{font-size:12.5px;color:#6b6459;margin-top:3px;line-height:1.55}
+.tl-item .opts{font-size:12.5px;color:#6b6459;margin-top:6px;padding-left:2px}
+.tl-item .opts div{margin-top:3px}
+.tl-item .opts b{color:var(--accent-deep);font-weight:600}
+.tl-item.section-header{background:transparent;border:none;box-shadow:none;padding:18px 0 6px 0;margin-bottom:4px}
+.tl-item.section-header .what{font-family:var(--serif);font-size:16px;color:var(--accent-deep);letter-spacing:.5px}
+.tl-item.transit{padding:9px 14px;background:#f2efe7;border-style:dashed;box-shadow:none}
+.tl-item.transit .what{font-weight:500;font-size:13.5px;color:#5d574d}
+.tl-item.transit .detail{font-size:12px;color:#87806f}
+.q-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:#fdf3ec;color:var(--accent);margin-left:6px;white-space:nowrap}
+.q-badge.fast{background:var(--green-soft);color:var(--green)}
+.tl-dot{position:absolute;left:-26px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);cursor:pointer;z-index:2;transition:.15s}
+.tl-dot.checked{background:var(--accent)}
+.tl-dot.checked::after{content:'✓';position:absolute;left:1px;top:-3px;font-size:10px;color:#fff}
+.tl-item.checked{opacity:.48}
+.tl-item.checked:hover{opacity:.72}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;cursor:pointer;box-shadow:var(--shadow);transition:.15s;border-top:3px solid var(--accent)}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(35,39,46,.1)}
+.card.checked{opacity:.45}
+.card .name{font-weight:700;font-size:14.5px;padding-right:52px}
+.card .short{font-size:12px;color:#6b6459;margin-top:6px;line-height:1.55}
+.card .meta{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.card-links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.card-links a{font-size:11px;padding:4px 10px;border-radius:12px;text-decoration:none;background:#f4f0e8;color:#6b6459;border:1px solid var(--line);font-weight:600}
+.card-links a.ctrip{background:#e8f1ff;color:#1a6ee0;border-color:#c3ddf7}
+.card-links a.ap{background:#f1f4f8;color:#33475b;border-color:#cdd6e0}
+.card-links a:hover{filter:brightness(.97)}
+.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:9px;font-weight:700;margin-left:4px;vertical-align:1px}
+.tag-food{background:var(--accent-soft);color:var(--accent)}
+.tag-cafe{background:#f0effc;color:#6c5ce7}
+.tag-shop{background:var(--green-soft);color:var(--green)}
+.tag-spot{background:var(--gold-soft);color:var(--gold)}
+.tag-hotel{background:#eaf1f8;color:#3a6ea5}
+.dist-badge{position:absolute;top:11px;right:12px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-soft);color:var(--green)}
+.info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.info-card h3{font-family:var(--serif);font-size:17px;margin-bottom:10px;color:var(--accent-deep)}
+.info-card p,.info-card li{font-size:13px;line-height:1.85;color:#4c463f}
+.info-card ul{padding-left:18px}
+.info-card b{color:var(--ink)}
+.warn{background:#fdf3ec;border:1px solid #f0d8c8;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.8;color:#7a4a2e}
+.warn b{color:var(--accent-deep)}
+.loc-btn{margin:4px 6px 4px 0;padding:7px 14px;border:1px solid var(--line);border-radius:16px;background:#faf7f0;cursor:pointer;font-size:12px;color:#5d574d}
+.plan-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.plan-bar button{flex:1;min-width:170px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:13.5px;color:#5d574d;font-weight:600;box-shadow:var(--shadow);transition:.15s;text-align:center}
+.plan-bar button:hover{border-color:var(--accent)}
+.plan-bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.plan-bar button small{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:2px}
+.locbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef6ff;border:1px solid #c3ddf7;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
+.locbar .geo-status{flex:1;min-width:180px;color:#2b6cb0;font-weight:600}
+.locbar .geo-status.pending{color:#a97f34}
+.locbar .geo-status.err{color:#b3472f}
+.locbar button{padding:5px 12px;border-radius:14px;border:1px solid #c3ddf7;background:#fff;color:#2b6cb0;font-size:12px;cursor:pointer;white-space:nowrap}
+.locbar button:hover{background:#e3f0fc}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.preset-row button{padding:5px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:11.5px;cursor:pointer;color:#5d574d}
+.preset-row button:hover{border-color:var(--accent);color:var(--accent)}
+.map-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.map-tabs button{padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600}
+.map-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.day-choice{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.day-choice button{padding:9px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600;font-family:inherit}
+.day-choice button.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.map{height:460px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:1}
+.leaflet-popup-content{font-size:12.5px;line-height:1.6}
+.pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pack-item{display:flex;align-items:flex-start;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:.15s;user-select:none}
+.pack-item:hover{border-color:var(--accent)}
+.pack-item.done{opacity:.45;text-decoration:line-through}
+.pack-box{flex-shrink:0;width:18px;height:18px;border-radius:5px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;margin-top:1px}
+.pack-item.done .pack-box{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,18,16,.5);z-index:999;justify-content:center;align-items:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;max-width:580px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal .body{padding:22px 26px 26px}
+.modal .close{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1}
+.modal h3{font-family:var(--serif);font-size:21px;margin-bottom:8px}
+.modal .info-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0}
+.modal .desc{font-size:13.5px;margin:12px 0;color:#4c463f;line-height:1.75}
+.modal .must-try{font-size:13px;color:var(--accent);font-weight:600;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:10px 0 4px}
+.modal-check{display:inline-block;width:20px;height:20px;line-height:18px;text-align:center;border-radius:50%;border:2px solid #ccc;cursor:pointer;font-size:11px;margin-right:8px;vertical-align:2px;color:transparent}
+.modal-check.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+.platform-links{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.platform-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid transparent}
+.platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
+.platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
+.platform-links a.gd{background:#eef6ff;color:#2b6cb0;border-color:#c3ddf7}
+.platform-links a.ap{background:#f1f4f8;color:#33475b;border-color:#cdd6e0}
+@media (max-width:900px){.grid,.pack-grid{grid-template-columns:1fr}}
+@media (max-width:768px){
+  body{flex-direction:column}
+  nav{position:sticky;top:0;width:100%;height:auto;max-height:none;flex-direction:column;align-items:stretch;padding:8px 10px 0;gap:0;overflow:visible;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  nav .logo,nav .section,nav .hint{display:none}
+  .planbar{padding:0 0 8px;gap:8px}
+  .planbar-title{display:block;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.4px;white-space:nowrap}
+  .plan-switch{width:auto;margin-left:auto}
+  .plan-switch button{font-size:12px;padding:6px 12px}
+  #navLinks{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+  nav a{padding:7px 13px;font-size:12.5px;line-height:1.4;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;border-radius:8px;flex:0 0 auto}
+  nav a.active{border-left:none;border-bottom-color:var(--gold);background:rgba(255,255,255,.08)}
+  main{margin-left:0;padding:22px 15px 60px}
+  .page-head h1{font-size:23px}
+  .timeline{padding-left:26px}
+  .tl-dot{left:-25px}
+  .map{height:360px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="kicker" id="brandKicker">FOSHAN MUSEUM</div>
+    <div class="brand" id="brandTitle">佛山一日游</div>
+    <div class="date" id="brandDate">永恒之辉特展 · 至 2027.03.14</div>
+  </div>
+  <div class="planbar">
+    <span class="planbar-title" id="planBarTitle">出发地</span>
+    <div class="plan-switch" id="planSwitch"></div>
+  </div>
+  <div id="navLinks"></div>
+  <div class="hint"><b>提示</b>：点圆点可标记完成；顶部定位栏可手选位置，卡片会显示距离。</div>
+</nav>
+<main id="mainContent"></main>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+window.onerror=function(m,s,l,c,e){console.log("ERR:",m,"@line",l);return false};
+const shops = {
+  "佛山市博物馆":{tag:"spot",cuisine:"博物馆",addr:"顺德区乐从镇华康道13号（佛山新城文化中心）",time:"9:00–17:00，16:30 停止入馆，周一闭馆",price:"免费 · 免预约刷身份证",rating:"2024 年开放的新馆",ac:"✅",sit:"✅",desc:"佛山新城文化中心里的新馆，和佛山市图书馆挨着。除了一层临展厅，二层<b>佛山历史文化陈列</b>、<b>石湾陶</b>、<b>非遗</b>三个厅都值得看，全馆 2–3 小时。免费寄存柜、可拍照（禁闪光灯、自拍杆、三脚架），展厅禁饮食。",must:"一层临展厅·二层佛山历史文化陈列·石湾陶·非遗厅",lat:22.962630,lng:113.117685,c:6},
+  "永恒之辉特展":{tag:"spot",cuisine:"特展 · 古希腊古罗马",addr:"佛山市博物馆 一层临展厅",time:"2026-11-18 — 2027-03-14，随馆开放",price:"免费 · 不用单独预约",rating:"利物浦国家博物馆 134 件/套",ac:"✅",sit:"⚠️",desc:"英国利物浦国家博物馆藏品，<b>134 件/套全部首次亮相大湾区</b>。镇展之宝是<b>高 2.27 米、重 971 公斤的宙斯大理石像</b>（罗马帝国 1–2 世纪），19 世纪入藏以来第一次离开英国本土。三大单元：众神诗篇、经纬万邦、尘世烟火。国内巡展第五站，也是<b>收官站</b>。这是佛山新馆开馆以来第一个境外引进大展。",must:"宙斯像·普罗米修斯受罚棺板·酒神狄俄倪索斯·泛雅典娜节陶罐·魔法宝石",lat:22.962630,lng:113.117685,c:6},
+  "佛山祖庙":{tag:"spot",cuisine:"北宋古建 · 醒狮",addr:"禅城区祖庙路21号（广佛线祖庙站）",time:"8:30–18:00，17:30 停止入园",price:"¥20（优待 ¥10）",rating:"醒狮每天 10:00 / 14:15 / 15:30",ac:"❌",sit:"✅",desc:"北宋元丰年间始建，供奉北帝，是岭南古建的天花板。<b>三雕两塑</b>（木雕、砖雕、石雕、陶塑、灰塑）密到看不过来。醒狮在<b>露天狮台</b>，每场 40 分钟，含在门票里，雨天取消，提前 20 分钟占前排。<b>黄飞鸿纪念馆 2026-05-26 起因空调改造闭馆</b>，醒狮照常在外场演，出发前看「佛山市祖庙博物馆」公众号。",must:"灵应牌坊·万福台·三雕两塑·醒狮表演",lat:23.029090,lng:113.113580,c:6},
+  "岭南天地":{tag:"spot",cuisine:"历史街区",addr:"禅城区祖庙大街（祖庙旁）",time:"街区全天，店铺约 10:00–22:00",price:"免费",ac:"✅",sit:"✅",desc:"东华里历史街区改造，清代民居格局还在。商业化程度高，<b>当老建筑看值得走 40 分钟，别在这里购物吃饭</b>——价格是给游客的。",must:"东华里·简氏别墅·龙塘诗社",lat:23.029950,lng:113.116380,c:6},
+  "梁园":{tag:"spot",cuisine:"岭南四大名园",addr:"禅城区松风路先锋古道93号",time:"9:00–17:00",price:"¥10（周六免费）",ac:"❌",sit:"✅",desc:"岭南四大名园之一，与顺德清晖园、番禺余荫山房、东莞可园并列。水榭、石庭、十二石斋，约 1 小时。<b>方向在祖庙西边，和燎原路相反</b>，要和岭南天地二选一。",must:"群星草堂·十二石斋·湖心石",lat:23.038085,lng:113.113121,c:6},
+
+  "应记面家（莲花路店）":{tag:"food",cuisine:"竹升云吞面",addr:"禅城区莲花路112号8号铺",time:"约 7:00–20:00",price:"¥20–30",rating:"佛山竹升面老字号 · 全市 6 家分店",ac:"✅",sit:"✅",desc:"佛山竹升面老字号，竹升压出来的面配大地鱼汤底，鲜虾云吞皮薄馅弹。老铺翻台快，<b>中午基本不排队</b>，是这条动线上最省时间的一顿。",must:"竹升云吞面·鲜虾云吞·牛腩面",lat:23.028459,lng:113.116989,c:6},
+  "北香园饺子馆（锦华路店）":{tag:"food",cuisine:"饺子 · 老字号",addr:"禅城区锦华路35号（近普君北路站）",time:"约 10:00–21:00",price:"¥22–26",ac:"✅",sit:"✅",desc:"佛山老牌饺子馆，煎韭菜饺和紫菜蒸饺是招牌，配一碗上汤猪红。<b>饭点排 10–20 分钟</b>，午餐的备选。",must:"煎韭菜饺·紫菜蒸饺·上汤猪红",lat:23.029456,lng:113.121987,c:6},
+  "大可以（公正路店）":{tag:"food",cuisine:"粥粉面",addr:"禅城区公正路18号",time:"约 6:30–14:00",price:"¥15–20",rating:"1932 年创立",ac:"✅",sit:"✅",desc:"1932 年开的粥粉面店，状元及第粥配油条是标准吃法，<b>基本不排队</b>。赶时间就吃这家。",must:"状元及第粥·油条·肠粉",lat:23.025957,lng:113.117489,c:6},
+  "有记餐厅（金鱼街店）":{tag:"food",cuisine:"顺德菜 · 黄鳝饭",addr:"禅城区金鱼街24号106铺",time:"11:00–14:30 / 17:00–22:00",price:"¥60–85",rating:"2026 大众点评必吃榜 · 佛山老字号",ac:"✅",sit:"✅",desc:"1980 年代开的老店，2025 年评上「佛山老字号」，2026 年进大众点评必吃榜。招牌<b>砂锅现点现煲黄鳝饭</b>，鳝丝拆骨、锅巴金黄；<b>白切猪手</b>配沙姜豉油和柠檬叶是镇店之宝。<b>非常火</b>：晚市 16:40–17:00 取号、17:30 开餐，周末排 1 小时起，可在大众点评线上取号。",must:"砂锅黄鳝饭·白切猪手·蜜汁茶花鸡·反沙菠萝",lat:23.027455,lng:113.121487,c:6},
+  "君临餐厅（燎原路店）":{tag:"food",cuisine:"老粤菜 · 白切鸡",addr:"禅城区燎原路25号首层（辉记隔壁）",time:"11:00–14:30 / 17:00–21:30",price:"¥50–80",rating:"始于 1990 · 30 多年老店",ac:"✅",sit:"✅",desc:"1990 年开的老粤菜，就在辉记隔壁。<b>白切鸡</b>是招牌，皮爽肉滑、皮下带一层薄脂，配沙姜豉油，半只约 50；香酥芋蓉卷、话梅猪脚也稳。装修是老式吊扇那种，本地一家三代来吃的多。<b>晚饭不想排队就来这里</b>。",must:"白切鸡·香酥芋蓉卷·话梅猪脚·粉葛鲮鱼汤",lat:23.026955,lng:113.120987,c:6},
+  "辉记甜品（燎原路店）":{tag:"food",cuisine:"广式糖水",addr:"禅城区燎原路25号首层",time:"约 10:00–22:00",price:"¥10–15",rating:"开了 19 年以上的老糖水铺",ac:"⚠️",sit:"⚠️",desc:"铁桌塑料椅、老吊扇，广式糖水的教科书。<b>双皮奶</b>奶皮甘香、下层嫩滑；<b>猪脚姜</b>姜醋酸甜、猪脚软糯。花生糊、杏仁糊手工现磨，只有热的。前台拿盘自取、当场付款，打包每份加 0.5 元。饭点排长队但出餐快。",must:"双皮奶·猪脚姜·芝麻糊·炖奶",lat:23.026955,lng:113.120987,c:6},
+  "垂虹美味糕点（金鱼街店）":{tag:"food",cuisine:"九层糕 · 街坊铺",addr:"禅城区金鱼街37号（有记对面）",time:"9:00–20:00（卖完提前收）",price:"¥22/斤",ac:"❌",sit:"❌",desc:"街坊糕点铺，黑芝麻、椰汁红豆千层糕是佛山九层糕的路数，切块称重。卖完就收，下午去正好。",must:"黑芝麻千层糕·椰汁红豆糕",lat:23.027455,lng:113.121787,c:6},
+  "合记盲公饼":{tag:"food",cuisine:"手信 · 盲公饼",addr:"禅城区福贤路文会里13号（岭南天地「佛山公特产」）/ 祖庙内小卖部",time:"约 9:00–21:30",price:"¥25/包",rating:"中华老字号 · 唯一生产商",ac:"✅",sit:"❌",desc:"盲公饼只认「<b>合记／盲公牌</b>」，中华老字号、唯一生产商，别买杂牌。糯米粉加花生芝麻，咸甜酥香，当手信带回去。",must:"盲公饼",lat:23.029950,lng:113.116380,c:6}
+};
+
+const routesGz = {
+  d1:{title:"佛山一日游 · 广州镇龙出发",sub:"单程约 2 小时 10 分 · 广佛线 ¥13 · 建议周六",items:[
+    {t:"06:30",w:"镇龙站 上车",d:"21 号线往天河公园方向，首班 06:09。12 站，普通车约 45 分钟、快车约 35 分钟。<b>最晚 06:45 上车</b>才赶得上 9:00 开馆。",tr:true},
+    {t:"07:20",w:"天河公园 · 同台换 11 号线内环",d:"21 号线西端已缩到天河公园，<b>不能再坐到员村</b>。同台换 11 号线内环，10 站到燕岗，约 25 分钟。",tr:true},
+    {t:"07:50",w:"燕岗 · 换广佛线",d:"换广佛线往沥滘方向，17–18 站到世纪莲，约 40 分钟。11 号线在<b>燕岗、沙涌</b>都能换广佛线，燕岗换乘更松。",tr:true},
+    {t:"08:40",w:"世纪莲站 D 口 出站",d:"D/E 口出站，沿途有地面指引，步行约 500 米、8 分钟到佛山新城文化中心。",tr:true},
+    {t:"09:00",w:"佛山市博物馆 开馆入馆",shop:"佛山市博物馆",d:"<b>刷身份证直接过闸，不用预约</b>。开馆第一小时是全天人最少的窗口，先冲一层临展厅。",opts:["两人都带身份证原件","16:30 停止入馆，别记错时间"]},
+    {t:"09:05",w:"一层临展厅「永恒之辉」",shop:"永恒之辉特展",d:"9:00–10:20 看完三大单元。宙斯像在展厅中段，<b>先看它再往回走</b>，那时候人最少、好拍。"},
+    {t:"10:20",w:"一层前台 领取导赏耳机",d:"周六日 <b>10:30–11:10</b> 有免费导赏，限 40 人，开场前去一层前台领耳机，先到先得。"},
+    {t:"10:30",w:"免费导赏 40 分钟",d:"跟着讲解把重点文物再过一遍，背景故事比自己看多不少。"},
+    {t:"11:10",w:"二层常设展 + 一层文创盖章",d:"佛山历史文化陈列、石湾陶、非遗三个厅。一层文创空间可免费盖 3 套套色章 + 4 枚文物章，<b>自带本子</b>。"},
+    {t:"12:00",w:"世纪莲 → 祖庙",d:"广佛线 5 站，约 12 分钟，¥3。",tr:true},
+    {t:"12:20",w:"午餐 · 应记面家（莲花路店）",shop:"应记面家（莲花路店）",d:"竹升云吞面 + 鲜虾云吞，人均 25。老铺翻台快，中午不排队。"},
+    {t:"13:15",w:"佛山祖庙",shop:"佛山祖庙",d:"¥20。先看灵应牌坊、万福台、三雕两塑，14:00 前去狮台占位。",opts:["黄飞鸿纪念馆 2026-05-26 起闭馆改造，醒狮在外场照常演"]},
+    {t:"14:15",w:"醒狮表演 40 分钟",d:"露天狮台，门票含，雨天取消。提前 20 分钟占前排。"},
+    {t:"15:00",w:"岭南天地 · 东华里",shop:"岭南天地",d:"只看老建筑，40 分钟够了。别在这里买东西吃饭。"},
+    {t:"15:55",w:"辉记甜品（燎原路25号）",shop:"辉记甜品（燎原路店）",d:"双皮奶 + 猪脚姜，人均 12。铁桌塑料椅的老糖水铺。"},
+    {t:"16:30",w:"垂虹美味糕点（金鱼街37号）",shop:"垂虹美味糕点（金鱼街店）",d:"黑芝麻、椰汁红豆千层糕，22 元一斤。卖完提前收，下午去正好。"},
+    {t:"16:40",w:"有记餐厅 取号",shop:"有记餐厅（金鱼街店）",d:"晚市 17:30 开餐，16:40–17:00 取号最稳。也可以提前在大众点评线上取号。",q:"1小时"},
+    {t:"17:30",w:"晚餐 · 有记餐厅",shop:"有记餐厅（金鱼街店）",d:"砂锅黄鳝饭 + 白切猪手，人均 75。40 年老店、2026 必吃榜。"},
+    {t:"19:00",w:"普君北路站 返程",d:"步行约 10 分钟。广佛线 → 燕岗 → 11 号线 → 天河公园 → 21 号线 → 镇龙，约 1 小时 45 分。",tr:true},
+    {t:"20:45",w:"到镇龙",d:"镇龙往增城广场末班 23:05，但 11 号线夜间部分车止于赤沙/龙潭，<b>建议 21:30 前从祖庙上车</b>。",tr:true}
+  ]}
+};
+
+const routesHz = {
+  d1:{title:"佛山一日游 · 惠州北出发",sub:"C4782 直达顺德北 · 返程 C4818",items:[
+    {t:"07:20",w:"惠州北站 候车",d:"C4782 每日 07:35 开、终到肇庆，二等座约 ¥110。<b>2027 年 1 月是否调图以 12306 为准</b>。",tr:true},
+    {t:"07:35",w:"C4782 惠州北 → 顺德北",d:"1 小时 52 分直达，<b>不用经广州中转</b>。",tr:true},
+    {t:"09:27",w:"顺德北站 到站",d:"打车到博物馆约 2.5–3 公里、8–10 分钟、¥10–12。也可以走换乘通道到东平站，坐广佛线 1 站到世纪莲（二次安检）。",tr:true},
+    {t:"09:42",w:"佛山市博物馆 入馆",shop:"佛山市博物馆",d:"刷身份证直接进。比开馆晚 40 分钟，人开始多了，直接进临展厅。"},
+    {t:"09:45",w:"一层临展厅「永恒之辉」",shop:"永恒之辉特展",d:"先看宙斯像和三大单元重点，10:20 回前台。"},
+    {t:"10:20",w:"一层前台 领取导赏耳机",d:"周六日 10:30–11:10 免费导赏，限 40 人，先到先得。"},
+    {t:"10:30",w:"免费导赏 40 分钟",d:"跟着讲解把重点文物再走一遍。"},
+    {t:"11:10",w:"二层常设展 + 一层文创盖章",d:"佛山历史文化陈列、石湾陶、非遗。文创空间可免费盖套色章，自带本子。"},
+    {t:"12:00",w:"世纪莲 → 祖庙",d:"广佛线 5 站，约 12 分钟，¥3。",tr:true},
+    {t:"12:20",w:"午餐 · 应记面家（莲花路店）",shop:"应记面家（莲花路店）",d:"竹升云吞面 + 鲜虾云吞，人均 25。老铺翻台快，中午不排队。"},
+    {t:"13:15",w:"佛山祖庙",shop:"佛山祖庙",d:"¥20。先看灵应牌坊、万福台、三雕两塑，14:00 前去狮台占位。",opts:["黄飞鸿纪念馆 2026-05-26 起闭馆改造，醒狮在外场照常演"]},
+    {t:"14:15",w:"醒狮表演 40 分钟",d:"露天狮台，门票含，雨天取消。提前 20 分钟占前排。"},
+    {t:"15:00",w:"岭南天地 · 东华里",shop:"岭南天地",d:"只看老建筑，40 分钟够了。别在这里买东西吃饭。"},
+    {t:"15:55",w:"辉记甜品（燎原路25号）",shop:"辉记甜品（燎原路店）",d:"双皮奶 + 猪脚姜，人均 12。铁桌塑料椅的老糖水铺。"},
+    {t:"16:30",w:"垂虹美味糕点（金鱼街37号）",shop:"垂虹美味糕点（金鱼街店）",d:"黑芝麻、椰汁红豆千层糕，22 元一斤。"},
+    {t:"16:40",w:"有记餐厅 取号",shop:"有记餐厅（金鱼街店）",d:"晚市 17:30 开餐，16:40–17:00 取号最稳。",q:"1小时"},
+    {t:"17:30",w:"晚餐 · 有记餐厅",shop:"有记餐厅（金鱼街店）",d:"砂锅黄鳝饭 + 白切猪手，人均 75。"},
+    {t:"19:50",w:"打车去顺德北站",d:"约 20 分钟、¥20 上下，留足缓冲。",tr:true},
+    {t:"20:32",w:"C4818 顺德北 → 惠州北",d:"23:27 到。另有 C4708 21:05 开、23:59 到。以 12306 为准。",tr:true},
+    {t:"23:27",w:"到惠州北",d:"<b>回程偏晚</b>。若不想这么晚，可改走广佛线到广州东，坐 G4606 21:30 → 惠州北 22:23。",tr:true}
+  ]}
+};
+function routesFor(){return PLAN==="hz"?routesHz:routesGz}
+
+let userPos=null,distCache={};var checklist={};
+const PRESETS=[["世纪莲站",22.965332,113.115486],["佛山祖庙",23.029090,113.113580],["岭南天地",23.029950,113.116380],["燎原路·金鱼街",23.027455,113.121487],["梁园",23.038085,113.113121]];
+function toggleCheck(id){checklist[id]=!checklist[id];try{localStorage.setItem("fs2027_checks",JSON.stringify(checklist))}catch(e){}refreshAllChecks()}
+function refreshAllChecks(){
+  document.querySelectorAll('.tl-dot').forEach(function(el){el.classList.toggle('checked',!!checklist[el.dataset.shop])});
+  document.querySelectorAll('.card').forEach(function(el){el.classList.toggle('checked',!!checklist[el.dataset.shop])});
+  updateProgress();
+}
+function updateProgress(){
+  var r=routesFor()[currentPage];if(!r)return;
+  var ids=[];r.items.forEach(function(it){if(it.shop&&ids.indexOf(it.shop)<0)ids.push(it.shop)});
+  var done=ids.filter(function(i){return checklist[i]}).length;
+  var t=document.getElementById('progressTxt'),f=document.getElementById('progressFill');
+  if(t)t.textContent=done+' / '+ids.length+' 已完成';
+  if(f)f.style.width=(ids.length?Math.round(done/ids.length*100):0)+'%';
+}
+function isMobile(){return /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent)}
+function haversine(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function getDist(id){if(!userPos)return null;var s=shops[id];if(!s||!s.lat)return null;if(distCache[id]!==undefined)return distCache[id];var km=haversine(userPos.lat,userPos.lng,s.lat,s.lng);distCache[id]=km;return km}
+function fmtDist(km){if(km===null)return'';if(km<1)return Math.round(km*1000)+'m';return km.toFixed(1)+'km'}
+function refreshDist(){
+  distCache={};
+  document.querySelectorAll('.dist-badge-dynamic').forEach(function(el){
+    var km=getDist(el.dataset.shop);
+    if(km!==null){el.textContent=fmtDist(km);el.style.display=''}else{el.style.display='none'}
+  });
+}
+function geoLabel(){return userPos?('已定位'+(userPos.label?' · '+userPos.label:'')+' · 卡片显示距离'):'未定位 · 卡片不显示距离'}
+function locBarRefresh(msg,cls){
+  var el=document.getElementById('geoStatus');
+  if(el){el.textContent='📍 '+(msg||geoLabel());el.className='geo-status '+(cls||'')}
+}
+function locBarHtml(){
+  return '<div class="locbar"><span class="geo-status" id="geoStatus">📍 '+geoLabel()+'</span>'+
+    '<button onclick="requestGeo()">开启定位</button>'+
+    '<button onclick="togglePreset()">手动选点</button></div>'+
+    '<div class="preset-row" id="presetRow" style="display:none">'+
+      PRESETS.map(function(p){return '<button onclick="setLocation('+p[1]+','+p[2]+',\''+p[0]+'\')">'+p[0]+'</button>'}).join('')+
+    '</div>';
+}
+function togglePreset(force){
+  var r=document.getElementById('presetRow');if(!r)return;
+  var show=(typeof force==='boolean')?force:(r.style.display==='none');
+  r.style.display=show?'flex':'none';
+}
+function saveLoc(){try{localStorage.setItem("fs2027_loc",JSON.stringify(userPos))}catch(e){}}
+function requestGeo(){
+  if(!navigator.geolocation){locBarRefresh('浏览器不支持定位，请手动选点','err');return}
+  locBarRefresh('正在定位…（若弹出权限请允许）','pending');
+  navigator.geolocation.getCurrentPosition(function(p){
+    userPos={lat:p.coords.latitude,lng:p.coords.longitude,label:'当前位置'};
+    saveLoc();refreshDist();locBarRefresh('已定位 · 当前位置 · 卡片显示距离','');togglePreset(false);
+  },function(err){
+    var why=(err&&err.code===1)?'权限被拒绝':'定位不可用（需 HTTPS 或 localhost）';
+    locBarRefresh(why+' · 请点「手动选点」','err');togglePreset(true);
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:300000});
+}
+function initGeo(){
+  if(userPos){refreshDist();return}
+  if(!navigator.geolocation){locBarRefresh('未定位 · 可点「开启定位」或「手动选点」','err');return}
+  navigator.geolocation.getCurrentPosition(
+    function(p){userPos={lat:p.coords.latitude,lng:p.coords.longitude,label:'当前位置'};saveLoc();refreshDist();locBarRefresh()},
+    function(){locBarRefresh('未定位 · 可点「开启定位」或「手动选点」','err')},
+    {enableHighAccuracy:true,timeout:8000,maximumAge:300000}
+  );
+}
+function setLocation(lat,lng,label){
+  userPos={lat:lat,lng:lng,label:label||''};
+  saveLoc();refreshDist();locBarRefresh();togglePreset(false);
+}
+function cityOf(id){var s=shops[id];return (s&&s.c)||6}
+function cityName(id){return "佛山"}
+function linkXHS(name){return 'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' 佛山')+'&type=51'}
+function schemeXHS(name){return 'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' 佛山')}
+function linkDP(name){return 'https://www.dianping.com/search/keyword/209/0_'+encodeURIComponent(name)}
+function schemeDP(name){return 'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
+function linkAMap(name){
+  var s=shops[name];
+  if(!s||!s.lat)return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name+' 佛山');
+  return 'https://uri.amap.com/marker?position='+s.lng+','+s.lat+'&name='+encodeURIComponent(name)+'&src=travelguide&coordinate=gaode&callnative=1';
+}
+function isApple(){return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent||'')}
+function appleUrl(name,lat,lng){
+  if(lat)return 'https://maps.apple.com/?q='+encodeURIComponent(name)+'&ll='+lat+','+lng+'&z=17';
+  return 'https://maps.apple.com/?q='+encodeURIComponent(name);
+}
+function linkApple(name){var s=shops[name]||{};return appleUrl(name,s.lat,s.lng)}
+function appleA(name,cls,label){
+  if(!isApple())return '';
+  return '<a class="'+cls+'" href="'+linkApple(name)+'" target="_blank" onclick="event.stopPropagation()">'+label+'</a>';
+}
+function mapPopup(name,lat,lng){
+  var h='<b>'+name+'</b>';
+  if(isApple())h+='<br><a href="'+appleUrl(name,lat,lng)+'" target="_blank">在苹果地图打开</a>';
+  return h;
+}
+function platLinks(name){
+  return '<div class="platform-links">'+
+    '<a class="gd" href="'+linkAMap(name)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德地图</a>'+
+    appleA(name,'ap','🍎 苹果地图')+
+    '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">📕 小红书</a>'+
+    '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">⭐ 大众点评</a>'+
+  '</div>'
+}
+function deepLinkGo(a){
+  if(!isMobile()||!a||!a.dataset.scheme)return true;
+  var scheme=a.dataset.scheme,w=null,hid=false;
+  var onVis=function(){if(document.hidden)hid=true};
+  document.addEventListener('visibilitychange',onVis);
+  try{w=window.open(scheme,'_blank')}catch(e){}
+  if(!w){try{window.location=scheme}catch(e){}}
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',onVis);
+    if(hid||document.hidden)return;
+    try{if(w)w.close()}catch(e){}
+    window.location=a.href;
+  },1200);
+  return false;
+}
+function optsHtml(opts){
+  var h='<div class="opts">';
+  opts.forEach(function(o){h+='<div>· '+o+'</div>'});
+  return h+'</div>';
+}
+function qBadge(it){
+  if(!it.q)return'';
+  return ' <span class="q-badge'+(it.fast?' fast':'')+'">排队 '+it.q+'</span>';
+}
+function renderRoute(k){
+  var r=routesFor()[k];if(!r)return'';
+  var h='';
+  h+='<div class="page-head"><p class="kicker">'+(PLAN==='hz'?'HUIZHOU → FOSHAN':'GUANGZHOU → FOSHAN')+'</p><h1>'+r.title+'</h1><p class="sub">'+r.sub+'</p></div>';
+  h+=locBarHtml();
+  h+='<div class="progress-wrap"><span class="label" id="progressTxt">0 / 0 已完成</span><div class="bar"><i id="progressFill"></i></div></div>';
+  h+='<div class="timeline">';
+  r.items.forEach(function(it){
+    var cls=it.tr?'tl-item transit':it.shop?'tl-item clickable':'tl-item plain';
+    var click=it.shop?" onclick=\"openModal('"+it.shop+"')\"":"";
+    var cid=it.shop||null;
+    if(it.tr||!cid){
+      h+='<div class="'+cls+'">';
+      if(it.t)h+='<div class="time">'+it.t+(cid?'':'')+qBadge(it)+'</div>';
+      else if(it.q)h+='<div class="time">'+qBadge(it).trim()+'</div>';
+      h+='<div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      if(it.opts)h+=optsHtml(it.opts);
+      h+='</div>';
+    }else{
+      var d=getDist(cid);
+      h+='<div class="'+cls+'" data-shop="'+cid+'"'+click+'>'+
+         '<span class="tl-dot'+(checklist[cid]?' checked':'')+'" data-shop="'+cid+'" onclick="event.stopPropagation();toggleCheck(\''+cid+'\')"></span>';
+      h+='<div class="time">'+(it.t||'')+
+         ' <span class="dist-badge dist-badge-dynamic" data-shop="'+cid+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>'+
+         qBadge(it)+'</div>';
+      h+='<div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      if(it.opts)h+=optsHtml(it.opts);
+      h+='</div>';
+    }
+  });
+  h+='</div>';
+  return h;
+}
+function cardHtml(id){
+  var s=shops[id];if(!s)return'';
+  var d=getDist(id);
+  var h='<div class="card'+(checklist[id]?' checked':'')+'" data-shop="'+id+'" onclick="openModal(\''+id+'\')">';
+  h+='<span class="dist-badge dist-badge-dynamic" data-shop="'+id+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
+  h+='<div class="name">'+id+'<span class="tag tag-'+s.tag+'">'+s.cuisine+'</span></div>';
+  h+='<div class="short">'+s.desc.replace(/<[^>]*>/g,'').substring(0,64)+'…</div>';
+  h+='<div class="meta">📍 '+s.addr+'<br>💰 '+s.price+' · 🕒 '+s.time+(s.rating?'<br>⭐ '+s.rating:'')+'</div>';
+  h+='</div>';
+  return h;
+}
+function renderDir(list,title){
+  var h='<div class="page-head"><p class="kicker">店铺目录</p><h1>'+title+'</h1><p class="sub">点击卡片看详情 · 可一键打开高德/小红书/大众点评</p></div>';
+  h+=locBarHtml();
+  var types={food:'🍜 吃',cafe:'☕ 咖啡甜品',shop:'🛍️ 逛',spot:'📍 景点',hotel:'🏨 酒店'};
+  var byType={};
+  list.forEach(function(id){var s=shops[id];if(!s)return;(byType[s.tag]=byType[s.tag]||[]).push(id)});
+  Object.keys(types).forEach(function(t){
+    if(!byType[t])return;
+    h+='<h3 class="shop-section">'+types[t]+'</h3><div class="grid">';
+    byType[t].forEach(function(id){h+=cardHtml(id)});
+    h+='</div>';
+  });
+  return h;
+}
+const MAP_PTS={
+  fs:[['佛山市博物馆',22.962630,113.117685],['世纪莲站',22.965332,113.115486],['东平站',22.964722,113.128878],['佛山祖庙',23.029090,113.113580],['岭南天地',23.029950,113.116380],['梁园',23.038085,113.113121],['普君北路站',23.027634,113.123286],['应记面家',23.028459,113.116989],['辉记甜品·君临',23.026955,113.120987],['有记·垂虹',23.027455,113.121487],['北香园',23.029456,113.121987],['大可以',23.025957,113.117489]]
+};
+function renderMap(){
+  return '<div class="page-head"><p class="kicker">电子地图</p><h1>地图与点位</h1><p class="sub">博物馆在佛山新城，吃逛全在禅城祖庙一带</p></div>'+
+  '<div class="map-tabs"><button class="on" onclick="showMap(\'fs\',this)">全部点位</button>'+
+  '<button onclick="showMap(\'museum\',this)">博物馆周边</button>'+
+  '<button onclick="showMap(\'zumiao\',this)">祖庙周边</button></div>'+
+  '<div id="mapBox" class="map"></div>'+
+  '<div class="info-card" style="margin-top:14px"><h3>说明</h3><p>地图用高德底图，点位为示意位置，精确地址请看卡片详情或点卡片里的「高德地图」。<br>红虚线是广佛线这一段：世纪莲 → 澜石 → 魁奇路 → 季华园 → 同济路 → 祖庙，5 站约 12 分钟。</p></div>';
+}
+function showMap(kind,btn){
+  document.querySelectorAll('.map-tabs button').forEach(function(b){b.classList.remove('on')});
+  if(btn)btn.classList.add('on');
+  var box=document.getElementById('mapBox');if(!box)return;
+  if(_map){_map.remove();_map=null;}
+  if(typeof L==='undefined'){box.innerHTML='<div style="padding:20px;font-size:13px;color:#8f887d">地图组件没加载成功（需要联网）。可以用卡片里的「高德地图」按钮查看。</div>';return;}
+  _map=L.map('mapBox',{zoomControl:true,attributionControl:true});
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'&copy; 高德地图'}).addTo(_map);
+  var pts=MAP_PTS.fs.slice(),zoomAfter=null;
+  if(kind==='museum'){pts=pts.filter(function(p){return ['佛山市博物馆','世纪莲站','东平站'].indexOf(p[0])>=0});zoomAfter=15}
+  if(kind==='zumiao'){pts=pts.filter(function(p){return ['佛山祖庙','岭南天地','梁园','普君北路站','应记面家','辉记甜品·君临','有记·垂虹','北香园','大可以'].indexOf(p[0])>=0});zoomAfter=16}
+  var latlngs=[];
+  pts.forEach(function(p){
+    L.marker([p[1],p[2]]).addTo(_map).bindPopup(mapPopup(p[0],p[1],p[2]));
+    latlngs.push([p[1],p[2]]);
+  });
+  if(kind==='fs'){
+    var line=[[22.965332,113.115486],[22.9690,113.1170],[22.9750,113.1180],[22.9850,113.1170],[22.9990,113.1160],[23.0130,113.1150],[23.029090,113.113580]];
+    L.polyline(line,{color:'#b3472f',weight:5,opacity:.85,dashArray:'10 7'}).addTo(_map)
+      .bindPopup('<b>广佛线（示意）</b><br>世纪莲 → 祖庙，5 站约 12 分钟');
+  }
+  if(latlngs.length){_map.fitBounds(latlngs,{padding:[40,40],maxZoom:zoomAfter||14});}
+  setTimeout(function(){if(_map)_map.invalidateSize()},200);
+}
+function renderAlts(){
+  var cards=["梁园","北香园饺子馆（锦华路店）","大可以（公正路店）","君临餐厅（燎原路店）"];
+  var h='<div class="page-head"><p class="kicker">机动项</p><h1>备选与可删</h1><p class="sub">体力不够或者临时下雨，从这里换</p></div>';
+  h+='<div class="info-card"><h3>🏞 想加一个园林：梁园</h3><p>¥10，<b>周六免费</b>，9:00–17:00，约 1 小时。在祖庙西边，和燎原路方向相反，<b>要加就得砍掉岭南天地</b>，15:00–16:00 去，16:30 再折回金鱼街。</p></div>';
+  h+='<div class="info-card"><h3>🏺 南风古灶（这次放不下）</h3><p>¥25，8:30–17:30，要 2–3 小时。在石湾，从世纪莲过去约 30 分钟（广佛线 2 站魁奇路换 2 号线 2 站石湾），打车约 10 公里。要看石湾陶和五百年龙窑，得砍掉祖庙才能塞进去。</p></div>';
+  h+='<div class="info-card"><h3>🌧 下雨怎么办</h3><p>祖庙是露天的、醒狮雨天取消。下雨就改成：博物馆看到 12:30 → 祖庙只逛室内部分 1 小时 → 岭南天地 + 甜品店躲雨 → 有记晚餐，全程有顶。</p></div>';
+  h+='<div class="info-card"><h3>💡 两个提醒</h3><p>· 午餐排队超 20 分钟就换<b>北香园</b>或<b>大可以</b>，别在午餐上耗时间。<br>· 有记排到 1 小时以上就换隔壁<b>君临餐厅</b>，白切鸡同样能打，还不用等。</p></div>';
+  h+='<h3 class="shop-section">备选店铺</h3><div class="grid">';
+  cards.forEach(function(id){h+=cardHtml(id)});
+  h+='</div>';
+  return h;
+}
+function renderInfo(){
+  var h='<div class="page-head"><p class="kicker">实用信息</p><h1>门票 · 交通 · 预算</h1><p class="sub">出发前扫一眼</p></div>';
+  h+='<div class="info-card"><h3>🎫 门票与预约</h3><p>· <b>佛山市博物馆免费，个人免预约</b>，带身份证原件刷闸进馆（2026-06-26 起）。没有实体证可凭户口本/护照取票，或在公众号登记生成二维码。<br>· <b>特展不单独约</b>，进馆就能看，展到 2027-03-14。<br>· <b>周一闭馆</b>，法定节假日除外；9:00–17:00，16:30 停止入馆。<br>· 瞬时限流 1500 人、单日 6000 人。<br>· <b>佛山祖庙 ¥20</b>，现场买，含醒狮。<br>· 梁园 ¥10（周六免费）。</p></div>';
+  h+='<div class="info-card"><h3>🚇 交通速查</h3><p><b>广州镇龙</b>：21 号线 → 天河公园（同台换）11 号线内环 → 燕岗（换）广佛线 → 世纪莲。单程约 2 小时 10 分，¥13。<br><b>惠州北</b>：C4782 07:35 → 顺德北 09:27（¥110 左右），打车 8–10 分钟到馆；返程 C4818 20:32 → 惠州北 23:27。<br><b>佛山市内</b>：世纪莲 → 祖庙 广佛线 5 站、¥3、约 12 分钟。<br><b>自驾</b>：文化中心地下停车场 1 小时内免费、3 小时 ¥5、之后每半小时 ¥2、24 小时封顶 ¥25。</p></div>';
+  h+='<div class="info-card"><h3>💰 两人预算</h3><p>· 广州往返地铁：¥13×2 ≈ <b>¥52</b><br>· 佛山市内地铁 + 打车：约 <b>¥30</b><br>· 祖庙门票：¥20×2 = <b>¥40</b><br>· 午餐 应记：约 <b>¥55</b><br>· 糖水 + 糕点 + 盲公饼：约 <b>¥70</b><br>· 晚餐 有记：约 <b>¥150</b><br>合计约 <b>¥400 / 两人</b>（惠州方案加城际往返约 ¥440）。</p></div>';
+  h+='<div class="info-card"><h3>⚠️ 出发前一定要确认</h3><p>· <b>元旦/春节可能恢复全员预约</b>。2026 年春节就是除夕闭馆、初一至初七开放、并恢复分时段实名预约。1 月去的话，出发前看「佛山市博物馆」公众号的假期公告。<br>· 馆方公众号每期会发<b>免费导赏场次</b>，周六日一般是 10:30 和 15:00，以当期公告为准。<br>· 醒狮看「佛山市祖庙博物馆」公众号，雨天取消。<br>· 2027 年 1 月铁路调图可能改时刻，C4782 / C4818 出发前查 12306。</p></div>';
+  h+='<div class="info-card"><h3>🧥 1 月穿衣</h3><p>佛山 1 月是最冷的月份，白天 15–20℃、早晚 8–12℃，冷空气南下时会跌到 5℃ 左右，室内外温差不大但<b>馆内冷气足</b>。洋葱式穿法：长袖 + 薄外套，带一条围巾。</p></div>';
+  h+='<div class="info-card"><h3>📱 手机上怎么用</h3><p>· 卡片里的「高德 / 苹果地图 / 小红书 / 大众点评」都会<b>直接唤起 App</b>，并落到这家店，不会替换当前页面。<br>· 顶部「开启定位」后，卡片会显示离你多远；定位不可用时用「手动选点」。<br>· 点时间轴左边的圆点可以标记完成，进度条会走。</p></div>';
+  return h;
+}
+function openModal(id){
+  var s=shops[id];if(!s)return;
+  var tags={food:'tag-food',cafe:'tag-cafe',shop:'tag-shop',spot:'tag-spot',hotel:'tag-hotel'};
+  var d=getDist(id),distHtml=d!==null?'<span>📏 距你 '+fmtDist(d)+'</span>':'';
+  var checked=checklist[id]?' checked':'';
+  document.getElementById('modalBox').innerHTML=
+    '<div class="body"><button class="close" onclick="closeModal()">✕</button>'+
+    '<h3><span class="modal-check'+checked+'" data-shop="'+id+'" onclick="event.stopPropagation();toggleCheck(\''+id+'\');refreshAllChecks()">'+(checklist[id]?'✓':'')+'</span>'+id+'</h3>'+
+    '<div><span class="tag '+tags[s.tag]+'">'+s.cuisine+'</span></div>'+
+    '<div class="info-row"><span>📍 '+s.addr+'</span></div>'+
+    '<div class="info-row"><span>🕒 '+s.time+'</span><span>💰 '+s.price+'</span><span>🧊 空调 '+s.ac+'</span><span>🪑 可坐 '+s.sit+'</span>'+distHtml+'</div>'+
+    (s.rating?'<div class="info-row"><span>⭐ '+s.rating+'</span></div>':'')+
+    '<div class="desc">'+s.desc+'</div>'+
+    '<div class="must-try">★ 必试：'+s.must+'</div>'+
+    platLinks(id)+
+    '</div>';
+  var sy=window.pageYOffset||document.documentElement.scrollTop;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow='hidden';document.body.style.position='fixed';document.body.style.top='-'+sy+'px';document.body.style.width='100%';document.body.dataset.scrollY=sy;
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  var sy=parseInt(document.body.dataset.scrollY)||0;document.body.dataset.scrollY='';
+  document.body.style.overflow='auto';document.body.style.position='';document.body.style.top='';document.body.style.width='';
+  window.scrollTo(0,sy);
+}
+function navA(id,label){return '<a href="#'+id+'" onclick="return navGo(\''+id+'\',this)">'+label+'</a>'}
+function navGo(id,el){
+  switchPage(id,el);
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  return false;
+}
+function renderNav(){
+  var el=document.getElementById('navLinks');if(!el)return;
+  var h='';
+  h+='<div class="section">行程</div>';
+  h+=navA('d1','🚄 一日游 · '+(PLAN==='hz'?'惠州北出发':'广州镇龙出发'));
+  h+='<div class="section">地图与目录</div>';
+  h+=navA('map','🗺️ 电子地图');
+  h+=navA('dirEat','🍜 必吃目录');
+  h+=navA('dirPlay','📍 逛玩目录');
+  h+=navA('alts','🎯 备选与可删');
+  h+='<div class="section">实用信息</div>';
+  h+=navA('info','🎫 门票 · 交通 · 预算');
+  el.innerHTML=h;
+  var k=document.getElementById('brandKicker'),t=document.getElementById('brandTitle'),d=document.getElementById('brandDate');
+  if(k)k.textContent='FOSHAN MUSEUM';
+  if(t)t.textContent='佛山一日游';
+  if(d)d.textContent='永恒之辉特展 · 至 2027.03.14';
+  var a=el.querySelector('a[href="#'+currentPage+'"]');
+  if(a)a.classList.add('active');
+}
+function renderPlanSwitch(){
+  var el=document.getElementById('planSwitch');if(!el)return;
+  el.innerHTML='<button type="button" title="广州镇龙出发" class="'+(PLAN==='gz'?'on':'')+'" onclick="setPlan(\'gz\')">广州镇龙</button>'+
+               '<button type="button" title="惠州北出发" class="'+(PLAN==='hz'?'on':'')+'" onclick="setPlan(\'hz\')">惠州北</button>';
+  var t=document.getElementById('planBarTitle');
+  if(t)t.textContent='出发地';
+}
+function setPlan(p){
+  if(p===PLAN)return;
+  PLAN=p;try{localStorage.setItem("fs2027_plan",p)}catch(e){}
+  currentPage='d1';
+  renderPlanSwitch();
+  renderNav();
+  switchPage(currentPage,document.querySelector('nav a[href="#'+currentPage+'"]'));
+}
+var pageScrolls={},currentPage='d1';
+function switchPage(id,el){
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('active')});
+  if(el)el.classList.add('active');
+  if(el&&window.innerWidth<=768){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+  var m=document.getElementById('mainContent');
+  pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
+  if(_map){_map.remove();_map=null;}
+  if(routesFor()[id])m.innerHTML=renderRoute(id);
+  else if(id==='map')m.innerHTML=renderMap();
+  else if(id==='alts')m.innerHTML=renderAlts();
+  else if(id==='dirEat')m.innerHTML=renderDir(["应记面家（莲花路店）","有记餐厅（金鱼街店）","辉记甜品（燎原路店）","垂虹美味糕点（金鱼街店）","君临餐厅（燎原路店）","北香园饺子馆（锦华路店）","大可以（公正路店）","合记盲公饼"],"佛山 · 必吃");
+  else if(id==='dirPlay')m.innerHTML=renderDir(["永恒之辉特展","佛山市博物馆","佛山祖庙","岭南天地","梁园"],"佛山 · 逛玩");
+  else if(id==='info')m.innerHTML=renderInfo();
+  currentPage=id;
+  setTimeout(function(){
+    window.scrollTo(0,pageScrolls[id]||0);
+    if(id==='map')showMap('fs',document.querySelector('.map-tabs button'));
+    setTimeout(refreshAllChecks,80);
+  },40);
+  initGeo();
+}
+var PLAN='gz',_map=null;
+(function(){
+  try{var p=localStorage.getItem("fs2027_plan");if(p==='gz'||p==='hz')PLAN=p}catch(e){}
+  try{checklist=JSON.parse(localStorage.getItem("fs2027_checks")||"{}")||{}}catch(e){checklist={}}
+  try{var l=JSON.parse(localStorage.getItem("fs2027_loc")||"null");if(l&&l.lat)userPos=l}catch(e){}
+  var start=(location.hash||'').replace('#','')||'d1';
+  var valid={d1:1,map:1,dirEat:1,dirPlay:1,alts:1,info:1};
+  if(!valid[start])start='d1';
+  currentPage=start;
+  renderPlanSwitch();
+  renderNav();
+  switchPage(start,document.querySelector('nav a[href="#'+start+'"]'));
+})();
+</script>
+</body>
+</html>
