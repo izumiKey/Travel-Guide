@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汕尾一日游 | 牛尾煲 · 海丰老城 / 红海湾</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{
+  --bg:#f6f3ed; --card:#fffdf8; --ink:#23272e; --muted:#8f887d; --line:#e6dfd2;
+  --accent:#b3472f; --accent-deep:#8f3724; --accent-soft:#f6e7e1;
+  --green:#2f6d5a; --green-soft:#e3efe9;
+  --gold:#a97f34; --gold-soft:#f6ecd8;
+  --nav-bg:#1c2126; --nav-ink:#9aa0a6;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(35,39,46,.05),0 10px 28px rgba(35,39,46,.07);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;display:flex;min-height:100vh}
+nav{width:236px;background:var(--nav-bg);color:var(--nav-ink);position:fixed;top:0;left:0;height:100vh;padding:26px 0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+nav .logo{padding:0 22px 20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+nav .kicker{font-size:10px;letter-spacing:2.4px;color:var(--gold);font-weight:700}
+nav .brand{font-family:var(--serif);font-size:19px;color:#f2ede4;font-weight:700;margin-top:4px;letter-spacing:.5px}
+nav .date{font-size:11px;color:#7d8388;margin-top:3px;letter-spacing:.6px}
+nav .section{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#5f666c;padding:16px 22px 6px;font-weight:700}
+nav a{display:block;padding:8px 22px;color:#a7adb3;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:.15s}
+nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
+nav a.active{color:#fff;border-left-color:var(--gold);background:rgba(255,255,255,.07)}
+nav .hint{padding:16px 22px;font-size:11px;color:#6d7479;line-height:1.6;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}
+nav .hint b{color:var(--gold)}
+#navLinks{display:contents}
+main{margin-left:236px;flex:1;padding:36px 44px 80px;max-width:1040px}
+.page-head{margin-bottom:22px}
+.planbar{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
+.planbar-title{display:none}
+.plan-switch{display:inline-flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:3px;width:100%}
+.plan-switch button{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:#a7adb3;padding:7px 10px;border-radius:18px;cursor:pointer;white-space:nowrap;transition:.15s}
+.plan-switch button:hover{color:#fff}
+.plan-switch button.on{background:var(--gold);color:#231f1a;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.page-head .kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:6px}
+.page-head h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.5px;line-height:1.25}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+h3.shop-section{font-family:var(--serif);font-size:17px;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.progress-wrap{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:20px;box-shadow:var(--shadow)}
+.progress-wrap .label{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600}
+.progress-wrap .bar{flex:1;height:7px;background:#eee8dc;border-radius:4px;overflow:hidden}
+.progress-wrap .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:4px;transition:width .35s ease}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--line),#ded5c4);border-radius:1px}
+.tl-item{position:relative;margin-bottom:12px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.tl-item.clickable{border-left:3px solid var(--accent);cursor:pointer;transition:.15s}
+.tl-item.clickable:hover{transform:translateX(2px)}
+.tl-item.checkable{border-left:3px solid var(--accent)}
+.tl-item.plain{border-left:3px solid #ddd4c4}
+.tl-item.plain .time{color:#a99a7c}
+.tl-item .time{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.tl-item .what{font-weight:600;font-size:14.5px;margin-top:1px}
+.tl-item .detail{font-size:12.5px;color:#6b6459;margin-top:3px;line-height:1.55}
+.tl-item .opts{font-size:12.5px;color:#6b6459;margin-top:6px;padding-left:2px}
+.tl-item .opts div{margin-top:3px}
+.tl-item .opts b{color:var(--accent-deep);font-weight:600}
+.tl-item.section-header{background:transparent;border:none;box-shadow:none;padding:18px 0 6px 0;margin-bottom:4px}
+.tl-item.section-header .what{font-family:var(--serif);font-size:16px;color:var(--accent-deep);letter-spacing:.5px}
+.tl-item.transit{padding:9px 14px;background:#f2efe7;border-style:dashed;box-shadow:none}
+.tl-item.transit .what{font-weight:500;font-size:13.5px;color:#5d574d}
+.tl-item.transit .detail{font-size:12px;color:#87806f}
+.q-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:#fdf3ec;color:var(--accent);margin-left:6px;white-space:nowrap}
+.q-badge.fast{background:var(--green-soft);color:var(--green)}
+.tl-dot{position:absolute;left:-26px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);cursor:pointer;z-index:2;transition:.15s}
+.tl-dot.checked{background:var(--accent)}
+.tl-dot.checked::after{content:'✓';position:absolute;left:1px;top:-3px;font-size:10px;color:#fff}
+.tl-item.checked{opacity:.48}
+.tl-item.checked:hover{opacity:.72}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;cursor:pointer;box-shadow:var(--shadow);transition:.15s;border-top:3px solid var(--accent)}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(35,39,46,.1)}
+.card.checked{opacity:.45}
+.card .name{font-weight:700;font-size:14.5px;padding-right:52px}
+.card .short{font-size:12px;color:#6b6459;margin-top:6px;line-height:1.55}
+.card .meta{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.card-links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.card-links a{font-size:11px;padding:4px 10px;border-radius:12px;text-decoration:none;background:#f4f0e8;color:#6b6459;border:1px solid var(--line);font-weight:600}
+.card-links a.ctrip{background:#e8f1ff;color:#1a6ee0;border-color:#c3ddf7}
+.card-links a.ap{background:#f1f4f8;color:#33475b;border-color:#cdd6e0}
+.card-links a:hover{filter:brightness(.97)}
+.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:9px;font-weight:700;margin-left:4px;vertical-align:1px}
+.tag-food{background:var(--accent-soft);color:var(--accent)}
+.tag-cafe{background:#f0effc;color:#6c5ce7}
+.tag-shop{background:var(--green-soft);color:var(--green)}
+.tag-spot{background:var(--gold-soft);color:var(--gold)}
+.tag-hotel{background:#eaf1f8;color:#3a6ea5}
+.dist-badge{position:absolute;top:11px;right:12px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-soft);color:var(--green)}
+.info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.info-card h3{font-family:var(--serif);font-size:17px;margin-bottom:10px;color:var(--accent-deep)}
+.info-card p,.info-card li{font-size:13px;line-height:1.85;color:#4c463f}
+.info-card ul{padding-left:18px}
+.info-card b{color:var(--ink)}
+.info-card a{color:var(--accent-deep);font-weight:600}
+.warn{background:#fdf3ec;border:1px solid #f0d8c8;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.8;color:#7a4a2e}
+.warn b{color:var(--accent-deep)}
+.loc-btn{margin:4px 6px 4px 0;padding:7px 14px;border:1px solid var(--line);border-radius:16px;background:#faf7f0;cursor:pointer;font-size:12px;color:#5d574d}
+.plan-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.plan-bar button{flex:1;min-width:170px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:13.5px;color:#5d574d;font-weight:600;box-shadow:var(--shadow);transition:.15s;text-align:center}
+.plan-bar button:hover{border-color:var(--accent)}
+.plan-bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.plan-bar button small{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:2px}
+.locbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef6ff;border:1px solid #c3ddf7;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
+.locbar .geo-status{flex:1;min-width:180px;color:#2b6cb0;font-weight:600}
+.locbar .geo-status.pending{color:#a97f34}
+.locbar .geo-status.err{color:#b3472f}
+.locbar button{padding:5px 12px;border-radius:14px;border:1px solid #c3ddf7;background:#fff;color:#2b6cb0;font-size:12px;cursor:pointer;white-space:nowrap}
+.locbar button:hover{background:#e3f0fc}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.preset-row button{padding:5px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:11.5px;cursor:pointer;color:#5d574d}
+.preset-row button:hover{border-color:var(--accent);color:var(--accent)}
+.map-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.map-tabs button{padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600}
+.map-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.day-choice{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.day-choice button{padding:9px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer;font-size:13px;color:#5d574d;font-weight:600;font-family:inherit}
+.day-choice button.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.map{height:460px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:1}
+.leaflet-popup-content{font-size:12.5px;line-height:1.6}
+.pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pack-item{display:flex;align-items:flex-start;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:.15s;user-select:none}
+.pack-item:hover{border-color:var(--accent)}
+.pack-item.done{opacity:.45;text-decoration:line-through}
+.pack-box{flex-shrink:0;width:18px;height:18px;border-radius:5px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;margin-top:1px}
+.pack-item.done .pack-box{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,18,16,.5);z-index:999;justify-content:center;align-items:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;max-width:580px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal .body{padding:22px 26px 26px}
+.modal .close{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1}
+.modal h3{font-family:var(--serif);font-size:21px;margin-bottom:8px}
+.modal .info-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0}
+.modal .desc{font-size:13.5px;margin:12px 0;color:#4c463f;line-height:1.75}
+.modal .must-try{font-size:13px;color:var(--accent);font-weight:600;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:10px 0 4px}
+.modal-check{display:inline-block;width:20px;height:20px;line-height:18px;text-align:center;border-radius:50%;border:2px solid #ccc;cursor:pointer;font-size:11px;margin-right:8px;vertical-align:2px;color:transparent}
+.modal-check.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+.platform-links{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.platform-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid transparent}
+.platform-links a.xhs{background:#fff0f5;color:#e02f52;border-color:#f8c7d3}
+.platform-links a.dp{background:#fffdf0;color:#c98a17;border-color:#f1dfa4}
+.platform-links a.gd{background:#eef6ff;color:#2b6cb0;border-color:#c3ddf7}
+.platform-links a.ap{background:#f1f4f8;color:#33475b;border-color:#cdd6e0}
+@media (max-width:900px){.grid,.pack-grid{grid-template-columns:1fr}}
+@media (max-width:768px){
+  body{flex-direction:column}
+  nav{position:sticky;top:0;width:100%;height:auto;max-height:none;flex-direction:column;align-items:stretch;padding:8px 10px 0;gap:0;overflow:visible;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  nav .logo,nav .section,nav .hint{display:none}
+  .planbar{padding:0 0 8px;gap:8px}
+  .planbar-title{display:block;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.4px;white-space:nowrap}
+  .plan-switch{width:auto;margin-left:auto}
+  .plan-switch button{font-size:12px;padding:6px 12px}
+  #navLinks{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+  nav a{padding:7px 13px;font-size:12.5px;line-height:1.4;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;border-radius:8px;flex:0 0 auto}
+  nav a.active{border-left:none;border-bottom-color:var(--gold);background:rgba(255,255,255,.08)}
+  main{margin-left:0;padding:22px 15px 60px}
+  .page-head h1{font-size:23px}
+  .timeline{padding-left:26px}
+  .tl-dot{left:-25px}
+  .map{height:360px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="kicker" id="brandKicker">SHANWEI · HAIFENG</div>
+    <div class="brand" id="brandTitle">汕尾一日游</div>
+    <div class="date" id="brandDate">牛尾煲 · 海丰老城</div>
+  </div>
+  <div class="planbar">
+    <span class="planbar-title" id="planBarTitle">路线</span>
+    <div class="plan-switch" id="planSwitch"></div>
+  </div>
+  <div id="navLinks"></div>
+  <div class="hint"><b>提示</b>：点圆点可标记完成；顶部定位栏可手选位置，卡片会显示距离。</div>
+</nav>
+<main id="mainContent"></main>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+window.onerror=function(m,s,l,c,e){console.log("ERR:",m,"@line",l);return false};
+const shops = {
+  "木兴牛杂家":{tag:"food",cuisine:"牛杂火锅 · 牛尾",addr:"海丰县附城镇兴德路与海河路交叉口东 50 米（金田楼 B 栋附近）",time:"09:00–18:30（部分平台写 10:00–22:00，出发前电话确认）",price:"¥50–70",rating:"海丰 20 多年牛杂老店",ac:"✅",sit:"✅",park:"有专用停车场",tel:"13692939999",desc:"海丰本地人吃了二十多年的牛杂老店，牛尾、牛腩、牛杂、牛筋都能点。<b>点单暗号：牛杂小锅加一份牛尾</b>，让老板多给点汤汁，最后下粿条或面。门口有专用停车场，是这条线上最省心的一顿。",must:"牛尾·牛腩·牛杂·牛筋·牛肉饼",lat:22.963,lng:115.318,c:1},
+  "群兴牛杂店":{tag:"food",cuisine:"牛杂粉 · 牛尾",addr:"海丰县城东镇二环东路狮都小区一栋 1 号（中国邮政右侧）",time:"08:00–21:00",price:"¥35–45",rating:"12 年老店 · 牛尾是招牌",ac:"✅",sit:"✅",park:"路边车位紧张",tel:"06606402899",desc:"牛尾是招牌：刚煮好的牛尾皮脆、入味、胶质足，筷子一穿就透。牛杂自选称重，配牛骨汤底和白萝卜，做牛杂粉/粿条。<b>它是牛杂粉路线，不是煲</b>，适合当木兴的备选。",must:"牛尾·牛杂粿条·自制辣椒酱",lat:22.972,lng:115.342,c:1},
+  "红宫红场":{tag:"spot",cuisine:"红色旧址 · 全国文保",addr:"海丰县海城镇红场路 13 号",time:"08:30–17:30，17:00 停止入馆；周一是否闭馆说法不一，出发前电话确认",price:"免费 · 公众号预约 + 身份证",rating:"1927 年海丰苏维埃诞生地",ac:"✅",sit:"✅",park:"信利蓝天停车楼 / 周末文化城停车场",tel:"06606622370",desc:"红宫原是明代学宫，1927 年彭湃在此成立海丰苏维埃；红场是全球仅有的两个「红场」之一。馆内有海丰农运和苏维埃陈列，约 1 小时。免费但需实名预约，带身份证。",must:"红宫·红场·彭湃铜像·苏维埃陈列",lat:22.9675,lng:115.335,c:1},
+  "中山路骑楼老街":{tag:"spot",cuisine:"骑楼老街 · citywalk",addr:"海丰县海城镇中山西路—中山中路（红宫旁至龙津桥）",time:"全天；店铺约 09:00–21:00",price:"免费",rating:"广东最原汁原味的骑楼老街之一",ac:"❌",sit:"✅",park:"停信利蓝天/文化城，步行进入",desc:"中山西路红宫旁 → 中山中路「大街」→ 九条巷 → 老礼堂 → 龙津桥，约 1.4 km。南洋风格骑楼、木窗、石板路，五条人歌里的县城美学就在这一段。里面是步行街，车停外围。",must:"中山中路骑楼·九条巷·老礼堂·龙津桥",lat:22.9665,lng:115.332,c:1},
+  "彭湃故居":{tag:"spot",cuisine:"名人故居 · 4A",addr:"海丰县海城镇桥东社区龙津东二路",time:"09:00–17:00，16:30 停止入场；周一是否闭馆说法不一",price:"免费 · 实名登记",rating:"全国重点文保",ac:"✅",sit:"✅",park:"龙津东二路周边路侧车位",tel:"06606622370",desc:"彭湃出生并成长的清末民居，院内有他手植的龙眼树。旁边的<b>得趣书室</b>是他青少年读书处，1922 年六人农会在此成立；书室 12:00–14:30 午休，14:30 后正好。",must:"彭湃故居·得趣书室·龙眼树",lat:22.968,lng:115.342,c:1},
+  "得趣书室":{tag:"spot",cuisine:"农会旧址",addr:"彭湃故居东侧",time:"09:00–12:00 / 14:30–17:00；周一是否开放说法不一",price:"免费",rating:"六人农会成立地",ac:"✅",sit:"✅",park:"随彭湃故居",desc:"彭湃家族的旧书斋，1922 年他在此成立「六人农会」，也是《赤心周刊》的印刷地。面积不大，20 分钟够；14:30 才开，安排在午后正好。",must:"六人农会旧址·赤心周刊",lat:22.968,lng:115.343,c:1},
+  "阿姨九毛膏":{tag:"food",cuisine:"糖水 · 九毛膏",addr:"海丰县海城镇东门头三角路口",time:"约 09:30–24:00",price:"¥8–12",rating:"35 年老摊",ac:"❌",sit:"⚠️",park:"东门头周边路侧车位",desc:"东门头最有名的九毛膏老摊，开了 35 年。狗毛膏（海石花）配鸽春丸，加冰沙、炼奶、蜜糖，人均 10 元。逛完龙津桥走过来正好，走累了从这里打车回停车楼取车，约 10 元。",must:"狗毛膏·鸽春丸",lat:22.967,lng:115.338,c:1},
+  "肥姨小米馆":{tag:"food",cuisine:"小米 · 牛肉饼",addr:"海丰县西华路城西小学斜对面",time:"06:30–17:30（卖完提前收）",price:"¥8–15",rating:"近 40 年老店",ac:"❌",sit:"✅",park:"西华路路侧车位",tel:"18927967588",desc:"近 40 年的小米老店，小米（薯粉粿）皮薄馅满，配一碗牛肉饼汤是本地标准吃法。人均 10 元出头，卖完提前收，下午去要赶早。它在红宫西边，和中山路方向相反，想吃得折返 1 公里。",must:"小米·牛肉饼汤",lat:22.966,lng:115.325,c:1},
+  "老三赤鑫口福":{tag:"food",cuisine:"小米 · 云吞 · 牛肉饼",addr:"海丰县人民西路与北门新街交叉口北 80 米",time:"约 07:00–13:00 / 14:00–18:00（时段说法不一）",price:"¥10–15",rating:"约 30 年老店",ac:"❌",sit:"✅",park:"人民西路路侧车位",desc:"离红宫红场最近的小米店，走路几分钟。小米、牛肉饼汤、鲜虾云吞、猪杂粉都有，人均 14 元。营业时段各平台说法不一，去之前打电话或路过看一眼。",must:"小米·牛肉饼汤·鲜虾云吞",lat:22.968,lng:115.333,c:1},
+  "老雷牛肉饼":{tag:"food",cuisine:"牛肉饼粿条汤",addr:"海丰县人民东路老市场西门旁",time:"约 07:00–19:00",price:"¥15–25",ac:"❌",sit:"✅",park:"人民东路路侧车位",desc:"人民东路老市场旁的牛肉饼粿条汤，逛完中山路骑楼可以来一碗。市场一带早上最热闹，下午去人少。",must:"牛肉饼粿条汤",lat:22.967,lng:115.334,c:1},
+  "义忠牛腩档":{tag:"food",cuisine:"牛腩牛杂煲",addr:"汕尾城区东涌镇品清社区定家声路（近品清小学）",time:"10:30–21:00（部分平台写 11:00–20:00）",price:"¥60–75",rating:"汕尾牛腩煲老店",ac:"✅",sit:"✅",park:"门前小停车场，饭点紧张",tel:"13302675353",desc:"大排档式老店，牛杂牛腩煲、牛大骨、牛骨髓、蟹黄面是招牌，汤底是牛骨熬的，不是调料包。门口有小停车场，<b>11:30 前到最稳</b>，晚 15 分钟车位和座位都难说。牛尾需电话确认。",must:"牛杂牛腩煲·牛大骨·牛骨髓·蟹黄面",lat:22.79,lng:115.39,c:1},
+  "老茶头牛腩煲":{tag:"food",cuisine:"牛腩煲 · 连锁",addr:"海丰县红城大道西与海银路交叉口东北 160 米（地王广场隔壁）",time:"约 11:00–14:00 / 17:00–24:00",price:"¥70 · 双人套餐约 ¥149",rating:"连锁牛腩煲",ac:"✅",sit:"✅",park:"地王广场停车场",desc:"连锁牛腩煲，香辣/沙茶/原味/番茄四种锅底，先吃牛腩再涮火锅；双人套餐约 149，米饭免费。<b>菜单上没有牛尾</b>，适合「只想吃牛腩煲」的那顿。",must:"香辣牛腩煲·牛筋丸·沙茶里脊",lat:22.966,lng:115.326,c:1},
+  "凤山祖庙":{tag:"spot",cuisine:"妈祖庙 · 4A",addr:"汕尾城区凤山街道海滨大道中（品清湖畔）",time:"08:30–18:00",price:"¥15（含凤仪台/妈祖圣迹馆）",rating:"16.83 米妈祖石像",ac:"✅",sit:"✅",park:"景区停车场约 2 元/小时",tel:"06603333321",desc:"山顶凤仪台的妈祖石像高 16.83 米、由 468 块福建花岗岩拼成，可俯瞰品清湖。山下有妈祖圣迹馆、渔家风情馆、脸谱园，约 1 小时。",must:"妈祖石像·凤仪台·妈祖圣迹馆",lat:22.7663,lng:115.365,c:1},
+  "品清湖·星河湾栈道":{tag:"spot",cuisine:"潟湖 · 海上栈道",addr:"汕尾城区海滨大道星河湾西侧约 180 米",time:"全天；约 18:00 亮灯",price:"免费",rating:"北岸碧道 21.3 km",ac:"✅",sit:"✅",park:"栈道旁收费停车场/划线车位",desc:"品清湖是中国大陆第一大潟湖，北岸碧道 21.3 km。星河湾「海上栈道」1700 米，6 个出入口、4 座观景台，纯步行，往返 40–50 分钟；傍晚亮灯后更好看。",must:"海上栈道·品清湖日落",lat:22.775,lng:115.36,c:1},
+  "二马路美食街":{tag:"food",cuisine:"老城美食街",addr:"汕尾城区二马路",time:"夜市摊 20:00 后；固定店铺白天到凌晨",price:"¥10–30/份",rating:"汕尾老城美食街",ac:"⚠️",sit:"⚠️",park:"信利城市广场 12 元/小时；金悦汇 6 元/小时；中山渡口 3 元/小时",desc:"傍晚 17:00–19:00 只能吃固定店铺，流动摊 20:00 后才摆。源记菜粿、汕中路口薄饼、灰窑红记菜茶、宗记甜品都在这一带；不建议开车进二马路，堵且难停。",must:"菜粿·薄饼·菜茶·九毛膏",lat:22.779,lng:115.365,c:1},
+  "源记菜粿":{tag:"food",cuisine:"菜粿 · 菜茶",addr:"二马路 162 号",time:"08:00–次日 03:00",price:"¥14",rating:"本地老字号",ac:"✅",sit:"✅",park:"停信利/金悦汇，步行 3–4 分钟",desc:"皮薄 Q 弹，韭菜或笋干馅，番薯皮包海丰肉馅，蘸辣椒酱是本地吃法。菜粿、小米、肉粿可以点拼盘，也有菜茶。",must:"菜粿·菜茶·小米",lat:22.779,lng:115.365,c:1},
+  "汕中路口薄饼":{tag:"food",cuisine:"薄饼",addr:"二马路 368 号（原 257 号）",time:"11:00–次日 01:30",price:"¥12–16",rating:"二马路老摊",ac:"✅",sit:"⚠️",park:"停信利/金悦汇，步行 3–4 分钟",desc:"咸口包豆芽、叉烧、鱿鱼、咸蛋黄；甜口包花生酥、豆酥、贡糖，铁锤拍碎卷起再卷。假期下午容易排长队，错峰去。",must:"咸薄饼·甜薄饼",lat:22.779,lng:115.366,c:1},
+  "灰窑红记老菜茶":{tag:"food",cuisine:"菜茶",addr:"二马路 356 号",time:"17:00–次日 03:00",price:"¥13",rating:"本地老字号",ac:"✅",sit:"✅",park:"停信利/金悦汇，步行 3–4 分钟",desc:"菜茶：青菜、粉丝、虾干、鱿鱼丝、花生、脆米，浇猪骨高汤。17:00 开门，傍晚去正好；本地人过年必吃。",must:"菜茶",lat:22.779,lng:115.366,c:1},
+  "宗记甜品":{tag:"food",cuisine:"糖水 · 九毛膏",addr:"二马路 171 号",time:"12:00–00:30",price:"¥12",rating:"老城糖水铺",ac:"✅",sit:"✅",park:"停信利/金悦汇，步行 3–4 分钟",desc:"九毛膏、喳咋、清心丸；和景记甜品相邻，是二马路吃糖水的固定点。",must:"九毛膏·喳咋",lat:22.779,lng:115.365,c:1},
+  "一道生腌":{tag:"food",cuisine:"生腌",addr:"二马路 61 号（另说 307 号）",time:"13:00–24:00",price:"¥30–60",ac:"✅",sit:"✅",park:"停信利/金悦汇，步行 3–4 分钟",desc:"生腌膏蟹、虾蛄、血蛤，潮汕人的「毒药」。想吃就少量尝，肠胃弱的人跳过。",must:"生腌膏蟹·虾蛄",lat:22.779,lng:115.364,c:1},
+  "金町湾":{tag:"spot",cuisine:"白沙滩 · 日落",addr:"汕尾城区马宫街道（保利金町湾）",time:"全天",price:"免费 · 停车约 ¥10",rating:"7 公里白沙滩",ac:"✅",sit:"✅",park:"景区停车场约 10 元/车",desc:"7 公里白沙滩、风帆礼堂、海上钢琴。海边版如果不想去遮浪，可以换到这里：人少一点、离城区近，日落也好看。",must:"白沙滩·风帆礼堂·日落",lat:22.80,lng:115.30,c:1},
+  "遮浪半岛旅游区":{tag:"spot",cuisine:"双面海 · 4A",addr:"汕尾城区遮浪街道（导航「遮浪半岛旅游区」）",time:"约 05:00–18:30；18:00 后禁止下水",price:"¥16/人 · 停车 ¥10/车",rating:"粤东麒麟角 · 双面海",ac:"❌",sit:"✅",park:"景区门口大型停车场 10 元/天",desc:"红海湾与碣石湾交界，同一时刻半岛两侧一边波涛汹涌、一边风平浪静。西澳浴场可下水，东澳浪大不能下；非泳季别在非泳区下海。16:00–18:30 拍照最好。",must:"遮浪奇观·双面海·海边栈道",lat:22.66,lng:115.55,c:1},
+  "海上古堡":{tag:"spot",cuisine:"海边废墟 · 打卡",addr:"红海湾遮浪街道打石沃（南海观音停车场步行约 200 米）",time:"全天",price:"免费 · 停车 ¥10/车",rating:"红海湾网红机位",ac:"❌",sit:"❌",park:"与南海观音共用停车场 10 元/车",desc:"废弃的海边城堡，礁石海岸很出片。礁石湿滑，涨潮前 1 小时撤离；和南海观音、石群岛同一个停车场，连逛最省事。",must:"海上古堡·礁石海岸",lat:22.65,lng:115.56,c:1},
+  "南海观音":{tag:"spot",cuisine:"南海寺 · 石群岛",addr:"红海湾遮浪街道（与海上古堡共用停车场）",time:"约 08:00–18:00",price:"免费（香火自愿）",rating:"红海湾经典点",ac:"❌",sit:"✅",park:"与海上古堡共用停车场 10 元/车",desc:"南海寺和石群岛，和海上古堡连逛。停车一次 10 元，步行 200 米到古堡；海边风大，注意帽子和防晒。",must:"南海寺·石群岛",lat:22.65,lng:115.56,c:1},
+  "炮台公园":{tag:"spot",cuisine:"古炮台 · 灯塔岛",addr:"红海湾遮浪街道",time:"约 09:30–19:00",price:"免费（另说 9.8 元含饮品）",rating:"看日落的好位置",ac:"❌",sit:"✅",park:"路边免费停车",desc:"看帆船、灯塔岛和日落的观景台，顺路打卡约 1 小时。时间不够就跳过，直接去二马路。",must:"古炮台·灯塔岛",lat:22.66,lng:115.55,c:1}
+};
+
+const routesHf = {
+  d1:{title:"汕尾海丰一日游 · 老城慢游",sub:"9 点出发 · 单程约 1 小时 45 分 · 牛尾牛杂锅 + 红宫红场 + 骑楼老街",items:[
+    {t:"08:30",w:"起床，慢慢收拾",d:"9 点前出门，不用赶。"},
+    {t:"09:00",w:"惠州江北出发",d:"走 <b>G1523 甬莞高速（潮惠段）</b>往汕尾/潮州方向，在 <b>「海丰」出口</b> 下（海紫公路将军山，县城北侧）；<b>别选「海丰西」</b>，要多绕约 6 km。",tr:true},
+    {t:"10:45",w:"海丰出口 → 海丰县城",d:"约 110–125 km，正常 1.5–2 小时；过路费约 40–60 元。",tr:true},
+    {t:"11:00",w:"午餐 · 木兴牛杂家",shop:"木兴牛杂家",d:"牛尾 + 牛腩 + 牛杂 + 牛筋一锅，人均约 60；<b>有专用停车场</b>。点单时说「牛杂小锅加一份牛尾」，让老板多给点汤汁，最后下粿条。",q:"饭点本地人多"},
+    {t:"12:15",w:"红宫红场",shop:"红宫红场",d:"免费，公众号预约 + 身份证；约 1 小时。周一是否闭馆说法不一，出发前打 0660-6622370 确认。",opts:["两人都带身份证","17:00 停止入馆"]},
+    {t:"13:20",w:"中山路骑楼老街",shop:"中山路骑楼老街",d:"红宫旁中山西路 → 中山中路「大街」→ 九条巷 → 老礼堂 → 龙津桥，约 1.4 km；车留在信利蓝天/文化城，步行进入。"},
+    {t:"14:30",w:"彭湃故居 + 得趣书室",shop:"彭湃故居",d:"免费；约 40 分钟。得趣书室 14:30 才开，正好赶上。",opts:["得趣书室 12:00–14:30 午休"]},
+    {t:"15:25",w:"阿姨九毛膏（东门头）",shop:"阿姨九毛膏",d:"狗毛膏 + 鸽春丸，人均 10；走累了从这里打车回停车楼取车，约 10 元。"},
+    {t:"15:50",w:"回程",d:"海丰出口上 G1523，原路回惠州。",tr:true},
+    {t:"17:45",w:"到惠州江北",d:"不赶夜路。",tr:true}
+  ]}
+};
+
+const routesSea = {
+  d1:{title:"汕尾红海湾一日游 · 海边版",sub:"9 点出发 · 牛腩煲 + 遮浪双面海 + 二马路小吃 · 约 19:30 到家",items:[
+    {t:"08:30",w:"起床，慢慢收拾",d:"9 点前出门；今天开车多，前一晚加满油。"},
+    {t:"09:00",w:"惠州江北出发",d:"走 G1523 甬莞高速 → 沈海高速（G15），汕尾出口下；直接导航「义忠牛腩档」。",tr:true},
+    {t:"11:00",w:"到汕尾城区",d:"约 130–140 km，正常 2 小时；过路费约 50–75 元。",tr:true},
+    {t:"11:20",w:"午餐 · 义忠牛腩档",shop:"义忠牛腩档",d:"牛杂牛腩煲、牛大骨、牛骨髓、蟹黄面，人均约 67；门前有小停车场，<b>11:30 前到最稳</b>。牛尾需电话确认 13302675353。",q:"11:30 后车位紧张"},
+    {t:"12:30",w:"出发去红海湾遮浪",d:"约 28 km、40–50 分钟；导航「遮浪半岛旅游区」。",tr:true},
+    {t:"13:15",w:"遮浪半岛 · 双面海",shop:"遮浪半岛旅游区",d:"¥16/人，停车 ¥10/车；先走海边栈道看「一边浪大一边平静」。西澳浴场可下水，东澳浪大不能下。",opts:["18:00 后禁止下水","防晒、防风"]},
+    {t:"14:30",w:"海上古堡 + 南海观音",shop:"海上古堡",d:"免费；古堡和南海观音共用停车场，停车 ¥10/车；古堡从停车场步行约 200 米。礁石湿滑，涨潮前 1 小时撤离。"},
+    {t:"15:45",w:"炮台公园 / 后澳玻璃海（可选）",shop:"炮台公园",d:"时间够就上炮台公园看灯塔岛；想赶海就去后澳玻璃海。16:00–18:30 是拍照最好的时段。"},
+    {t:"16:30",w:"回汕尾城区 · 二马路",d:"约 40 分钟；车停信利城市广场地下（12 元/小时）或金悦汇（6 元/小时），步行 3–4 分钟。",tr:true},
+    {t:"17:00",w:"二马路固定店铺小吃",shop:"二马路美食街",d:"源记菜粿 162 号、汕中路口薄饼 368 号、灰窑红记菜茶 356 号（17:00 开）、宗记甜品 171 号；人均 12–16 一份。流动摊 20:00 后才摆。",q:"17:00–19:00 只开固定店"},
+    {t:"17:45",w:"回程",d:"汕尾出口上 G15 → 凌坑互通 → 广惠高速 → 惠州江北。",tr:true},
+    {t:"19:45",w:"到惠州江北",d:"约 2 小时；海边版到家比海丰版晚约 2 小时。",tr:true}
+  ]}
+};
+function routesFor(){return PLAN==="sea"?routesSea:routesHf}
+
+let userPos=null,distCache={};var checklist={};
+const PRESETS=[["惠州江北",23.1085,114.4165],["木兴牛杂家",22.963,115.318],["红宫红场",22.9675,115.335],["中山路骑楼",22.9665,115.332],["彭湃故居",22.968,115.342],["义忠牛腩档",22.79,115.39],["凤山祖庙",22.7663,115.365],["遮浪半岛",22.66,115.55]];
+function toggleCheck(id){checklist[id]=!checklist[id];try{localStorage.setItem("sw2026_checks",JSON.stringify(checklist))}catch(e){}refreshAllChecks()}
+function refreshAllChecks(){
+  document.querySelectorAll('.tl-dot').forEach(function(el){el.classList.toggle('checked',!!checklist[el.dataset.shop])});
+  document.querySelectorAll('.card').forEach(function(el){el.classList.toggle('checked',!!checklist[el.dataset.shop])});
+  updateProgress();
+}
+function updateProgress(){
+  var r=routesFor()[currentPage];if(!r)return;
+  var ids=[];r.items.forEach(function(it){if(it.shop&&ids.indexOf(it.shop)<0)ids.push(it.shop)});
+  var done=ids.filter(function(i){return checklist[i]}).length;
+  var t=document.getElementById('progressTxt'),f=document.getElementById('progressFill');
+  if(t)t.textContent=done+' / '+ids.length+' 已完成';
+  if(f)f.style.width=(ids.length?Math.round(done/ids.length*100):0)+'%';
+}
+function isMobile(){return /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent)}
+function haversine(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function getDist(id){if(!userPos)return null;var s=shops[id];if(!s||!s.lat)return null;if(distCache[id]!==undefined)return distCache[id];var km=haversine(userPos.lat,userPos.lng,s.lat,s.lng);distCache[id]=km;return km}
+function fmtDist(km){if(km===null)return'';if(km<1)return Math.round(km*1000)+'m';return km.toFixed(1)+'km'}
+function refreshDist(){
+  distCache={};
+  document.querySelectorAll('.dist-badge-dynamic').forEach(function(el){
+    var km=getDist(el.dataset.shop);
+    if(km!==null){el.textContent=fmtDist(km);el.style.display=''}else{el.style.display='none'}
+  });
+}
+function geoLabel(){return userPos?('已定位'+(userPos.label?' · '+userPos.label:'')+' · 卡片显示距离'):'未定位 · 卡片不显示距离'}
+function locBarRefresh(msg,cls){
+  var el=document.getElementById('geoStatus');
+  if(el){el.textContent='📍 '+(msg||geoLabel());el.className='geo-status '+(cls||'')}
+}
+function locBarHtml(){
+  return '<div class="locbar"><span class="geo-status" id="geoStatus">📍 '+geoLabel()+'</span>'+
+    '<button onclick="requestGeo()">开启定位</button>'+
+    '<button onclick="togglePreset()">手动选点</button></div>'+
+    '<div class="preset-row" id="presetRow" style="display:none">'+
+      PRESETS.map(function(p){return '<button onclick="setLocation('+p[1]+','+p[2]+',\''+p[0]+'\')">'+p[0]+'</button>'}).join('')+
+    '</div>';
+}
+function togglePreset(force){
+  var r=document.getElementById('presetRow');if(!r)return;
+  var show=(typeof force==='boolean')?force:(r.style.display==='none');
+  r.style.display=show?'flex':'none';
+}
+function saveLoc(){try{localStorage.setItem("sw2026_loc",JSON.stringify(userPos))}catch(e){}}
+function requestGeo(){
+  if(!navigator.geolocation){locBarRefresh('浏览器不支持定位，请手动选点','err');return}
+  locBarRefresh('正在定位…（若弹出权限请允许）','pending');
+  navigator.geolocation.getCurrentPosition(function(p){
+    userPos={lat:p.coords.latitude,lng:p.coords.longitude,label:'当前位置'};
+    saveLoc();refreshDist();locBarRefresh('已定位 · 当前位置 · 卡片显示距离','');togglePreset(false);
+  },function(err){
+    var why=(err&&err.code===1)?'权限被拒绝':'定位不可用（需 HTTPS 或 localhost）';
+    locBarRefresh(why+' · 请点「手动选点」','err');togglePreset(true);
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:300000});
+}
+function initGeo(){
+  if(userPos){refreshDist();return}
+  if(!navigator.geolocation){locBarRefresh('未定位 · 可点「开启定位」或「手动选点」','err');return}
+  navigator.geolocation.getCurrentPosition(
+    function(p){userPos={lat:p.coords.latitude,lng:p.coords.longitude,label:'当前位置'};saveLoc();refreshDist();locBarRefresh()},
+    function(){locBarRefresh('未定位 · 可点「开启定位」或「手动选点」','err')},
+    {enableHighAccuracy:true,timeout:8000,maximumAge:300000}
+  );
+}
+function setLocation(lat,lng,label){
+  userPos={lat:lat,lng:lng,label:label||''};
+  saveLoc();refreshDist();locBarRefresh();togglePreset(false);
+}
+function cityOf(id){var s=shops[id];return (s&&s.c)||1}
+function cityName(id){return "汕尾"}
+function linkXHS(name){return 'https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(name+' 汕尾')+'&type=51'}
+function schemeXHS(name){return 'xhsdiscover://search/result?keyword='+encodeURIComponent(name+' 汕尾')}
+function linkDP(name){return 'https://www.dianping.com/search/keyword/215/0_'+encodeURIComponent(name)}
+function schemeDP(name){return 'dianping://searchshoplist?keyword='+encodeURIComponent(name)}
+function linkAMap(name){
+  return 'https://uri.amap.com/search?keyword='+encodeURIComponent(name+' 汕尾')+'&callnative=1';
+}
+function isApple(){return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent||'')}
+function appleUrl(name,lat,lng){
+  return 'https://maps.apple.com/?q='+encodeURIComponent(name+' 汕尾');
+}
+function linkApple(name){var s=shops[name]||{};return appleUrl(name,s.lat,s.lng)}
+function appleA(name,cls,label){
+  if(!isApple())return '';
+  return '<a class="'+cls+'" href="'+linkApple(name)+'" target="_blank" onclick="event.stopPropagation()">'+label+'</a>';
+}
+function mapPopup(name,lat,lng){
+  var h='<b>'+name+'</b>';
+  if(isApple())h+='<br><a href="'+appleUrl(name,lat,lng)+'" target="_blank">在苹果地图打开</a>';
+  return h;
+}
+function platLinks(name){
+  return '<div class="platform-links">'+
+    '<a class="gd" href="'+linkAMap(name)+'" target="_blank" onclick="event.stopPropagation()">🗺️ 高德地图</a>'+
+    appleA(name,'ap','🍎 苹果地图')+
+    '<a class="xhs" href="'+linkXHS(name)+'" data-scheme="'+schemeXHS(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">📕 小红书</a>'+
+    '<a class="dp" href="'+linkDP(name)+'" data-scheme="'+schemeDP(name)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">⭐ 大众点评</a>'+
+  '</div>'
+}
+function deepLinkGo(a){
+  if(!isMobile()||!a||!a.dataset.scheme)return true;
+  var scheme=a.dataset.scheme,w=null,hid=false;
+  var onVis=function(){if(document.hidden)hid=true};
+  document.addEventListener('visibilitychange',onVis);
+  try{w=window.open(scheme,'_blank')}catch(e){}
+  if(!w){try{window.location=scheme}catch(e){}}
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',onVis);
+    if(hid||document.hidden)return;
+    try{if(w)w.close()}catch(e){}
+    window.location=a.href;
+  },1200);
+  return false;
+}
+function optsHtml(opts){
+  var h='<div class="opts">';
+  opts.forEach(function(o){h+='<div>· '+o+'</div>'});
+  return h+'</div>';
+}
+function qBadge(it){
+  if(!it.q)return'';
+  return ' <span class="q-badge'+(it.fast?' fast':'')+'">'+it.q+'</span>';
+}
+function planWarn(){
+  if(PLAN==='sea'){
+    return '<div class="warn"><b>出发前 3 件事</b>：① 打给义忠 13302675353，问当天牛尾、11:30 前能不能留位；② 遮浪门票 16 元/人、停车 10 元/车，海上古堡/南海观音停车再 10 元；③ 海边风大，带薄外套、防晒和防滑鞋。</div>';
+  }
+  return '<div class="warn"><b>出发前 3 件事</b>：① 关注公众号「海丰红宫红场旧址纪念馆」预约，带身份证；② 打给木兴 136 9293 9999，问牛尾、留一锅；③ 红宫红场周一是否闭馆说法不一，出发前打 0660-6622370 确认。</div>';
+}
+function renderRoute(k){
+  var r=routesFor()[k];if(!r)return'';
+  var h='';
+  h+='<div class="page-head"><p class="kicker">'+(PLAN==='sea'?'HUIZHOU → RED BAY':'HUIZHOU → HAIFENG')+'</p><h1>'+r.title+'</h1><p class="sub">'+r.sub+'</p></div>';
+  h+=locBarHtml();
+  h+=planWarn();
+  h+='<div class="progress-wrap"><span class="label" id="progressTxt">0 / 0 已完成</span><div class="bar"><i id="progressFill"></i></div></div>';
+  h+='<div class="timeline">';
+  r.items.forEach(function(it){
+    var cls=it.tr?'tl-item transit':it.shop?'tl-item clickable':'tl-item plain';
+    var click=it.shop?" onclick=\"openModal('"+it.shop+"')\"":"";
+    var cid=it.shop||null;
+    if(it.tr||!cid){
+      h+='<div class="'+cls+'">';
+      if(it.t)h+='<div class="time">'+it.t+(cid?'':'')+qBadge(it)+'</div>';
+      else if(it.q)h+='<div class="time">'+qBadge(it).trim()+'</div>';
+      h+='<div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      if(it.opts)h+=optsHtml(it.opts);
+      h+='</div>';
+    }else{
+      var d=getDist(cid);
+      h+='<div class="'+cls+'" data-shop="'+cid+'"'+click+'>'+
+         '<span class="tl-dot'+(checklist[cid]?' checked':'')+'" data-shop="'+cid+'" onclick="event.stopPropagation();toggleCheck(\''+cid+'\')"></span>';
+      h+='<div class="time">'+(it.t||'')+
+         ' <span class="dist-badge dist-badge-dynamic" data-shop="'+cid+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>'+
+         qBadge(it)+'</div>';
+      h+='<div class="what">'+it.w+'</div>';
+      if(it.d)h+='<div class="detail">'+it.d+'</div>';
+      if(it.opts)h+=optsHtml(it.opts);
+      h+='</div>';
+    }
+  });
+  h+='</div>';
+  return h;
+}
+function cardHtml(id){
+  var s=shops[id];if(!s)return'';
+  var d=getDist(id);
+  var h='<div class="card'+(checklist[id]?' checked':'')+'" data-shop="'+id+'" onclick="openModal(\''+id+'\')">';
+  h+='<span class="dist-badge dist-badge-dynamic" data-shop="'+id+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
+  h+='<div class="name">'+id+'<span class="tag tag-'+s.tag+'">'+s.cuisine+'</span></div>';
+  h+='<div class="short">'+s.desc.replace(/<[^>]*>/g,'').substring(0,64)+'…</div>';
+  h+='<div class="meta">📍 '+s.addr+'<br>💰 '+s.price+' · 🕒 '+s.time+(s.park?'<br>🅿️ '+s.park:'')+(s.rating?'<br>⭐ '+s.rating:'')+'</div>';
+  h+='</div>';
+  return h;
+}
+function renderDir(list,title){
+  var h='<div class="page-head"><p class="kicker">店铺目录</p><h1>'+title+'</h1><p class="sub">点击卡片看详情 · 可一键打开高德/小红书/大众点评</p></div>';
+  h+=locBarHtml();
+  var types={food:'🍜 吃',cafe:'☕ 咖啡甜品',shop:'🛍️ 逛',spot:'📍 景点',hotel:'🏨 酒店'};
+  var byType={};
+  list.forEach(function(id){var s=shops[id];if(!s)return;(byType[s.tag]=byType[s.tag]||[]).push(id)});
+  Object.keys(types).forEach(function(t){
+    if(!byType[t])return;
+    h+='<h3 class="shop-section">'+types[t]+'</h3><div class="grid">';
+    byType[t].forEach(function(id){h+=cardHtml(id)});
+    h+='</div>';
+  });
+  return h;
+}
+const MAP_PTS={
+  all:[['惠州江北',23.1085,114.4165],['木兴牛杂家',22.963,115.318],['红宫红场',22.9675,115.335],['中山路骑楼老街',22.9665,115.332],['彭湃故居',22.968,115.342],['阿姨九毛膏',22.967,115.338],['肥姨小米馆',22.966,115.325],['义忠牛腩档',22.79,115.39],['凤山祖庙',22.7663,115.365],['品清湖·星河湾栈道',22.775,115.36],['二马路美食街',22.779,115.365],['遮浪半岛旅游区',22.66,115.55],['海上古堡',22.65,115.56],['炮台公园',22.66,115.55],['金町湾',22.80,115.30]],
+  hf:[['惠州江北',23.1085,114.4165],['木兴牛杂家',22.963,115.318],['红宫红场',22.9675,115.335],['中山路骑楼老街',22.9665,115.332],['彭湃故居',22.968,115.342],['阿姨九毛膏',22.967,115.338],['肥姨小米馆',22.966,115.325]],
+  sea:[['惠州江北',23.1085,114.4165],['义忠牛腩档',22.79,115.39],['遮浪半岛旅游区',22.66,115.55],['海上古堡',22.65,115.56],['炮台公园',22.66,115.55],['二马路美食街',22.779,115.365],['凤山祖庙',22.7663,115.365],['品清湖·星河湾栈道',22.775,115.36],['金町湾',22.80,115.30]]
+};
+function renderMap(){
+  return '<div class="page-head"><p class="kicker">电子地图</p><h1>地图与点位</h1><p class="sub">海丰老城在县城中心，红海湾在汕尾城区东南约 28 km</p></div>'+
+  '<div class="map-tabs"><button data-kind="all" class="on" onclick="showMap(\'all\',this)">全部点位</button>'+
+  '<button data-kind="hf" onclick="showMap(\'hf\',this)">海丰老城</button>'+
+  '<button data-kind="sea" onclick="showMap(\'sea\',this)">红海湾</button></div>'+
+  '<div id="mapBox" class="map"></div>'+
+  '<div class="info-card" style="margin-top:14px"><h3>说明</h3><p>地图用高德底图，点位为示意位置；精确地址请看卡片详情，或点卡片里的「高德地图」。<br>虚线是自驾走向：惠州江北 → 海丰 / 汕尾城区 → 红海湾，仅示意，实际以导航为准。</p></div>';
+}
+function showMap(kind,btn){
+  document.querySelectorAll('.map-tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-kind')===kind)});
+  var box=document.getElementById('mapBox');if(!box)return;
+  if(_map){_map.remove();_map=null;}
+  if(typeof L==='undefined'){box.innerHTML='<div style="padding:20px;font-size:13px;color:#8f887d">地图组件没加载成功（需要联网）。可以用卡片里的「高德地图」按钮查看。</div>';return;}
+  _map=L.map('mapBox',{zoomControl:true,attributionControl:true});
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'&copy; 高德地图'}).addTo(_map);
+  var pts=(MAP_PTS[kind]||MAP_PTS.all).slice();
+  var latlngs=[];
+  pts.forEach(function(p){
+    L.marker([p[1],p[2]]).addTo(_map).bindPopup(mapPopup(p[0],p[1],p[2]));
+    latlngs.push([p[1],p[2]]);
+  });
+  if(kind==='hf'){
+    var line=[[23.1085,114.4165],[22.99,115.34],[22.963,115.318],[22.9675,115.335]];
+    L.polyline(line,{color:'#b3472f',weight:5,opacity:.85,dashArray:'10 7'}).addTo(_map).bindPopup('<b>自驾示意</b><br>惠州江北 → 海丰县城');
+  }
+  if(kind==='sea'){
+    var line2=[[23.1085,114.4165],[22.90,115.38],[22.79,115.39],[22.70,115.50],[22.66,115.55],[22.779,115.365]];
+    L.polyline(line2,{color:'#b3472f',weight:5,opacity:.85,dashArray:'10 7'}).addTo(_map).bindPopup('<b>自驾示意</b><br>惠州江北 → 汕尾城区 → 遮浪 → 二马路');
+  }
+  if(latlngs.length){_map.fitBounds(latlngs,{padding:[40,40],maxZoom:14});}
+  setTimeout(function(){if(_map)_map.invalidateSize()},200);
+}
+function renderAlts(){
+  var cards=["群兴牛杂店","老茶头牛腩煲","肥姨小米馆","老三赤鑫口福","凤山祖庙","品清湖·星河湾栈道","金町湾","一道生腌"];
+  var h='<div class="page-head"><p class="kicker">机动项</p><h1>备选与可删</h1><p class="sub">没牛尾、想换海边、下雨或周一，从这里改</p></div>';
+  h+='<div class="info-card"><h3>🥘 木兴没有牛尾 / 临时关门</h3><p>先去<b>群兴牛杂店</b>（城东，牛尾是招牌，人均 40，8:00–21:00，电话 0660-6402899）——它是牛杂粉/粿条路线，不是煲，但牛尾本身很稳。想吃真正的牛腩煲、又不在意牛尾，就去<b>老茶头牛腩煲</b>（红城大道西与海银路交叉口，地王广场隔壁，人均 70，双人套餐约 149）。</p></div>';
+  h+='<div class="info-card"><h3>🍚 想吃海丰小米</h3><p>主线 15:25 的九毛膏可以换成<b>肥姨小米馆</b>（西华路城西小学斜对面，6:30–17:30，小米 + 牛肉饼汤，人均 10 出头）；它在红宫西边，要折返约 1 公里。离红宫最近的替换是<b>老三赤鑫口福</b>（人民西路与北门新街交叉口北 80 米，约 30 年）。</p></div>';
+  h+='<div class="info-card"><h3>🌊 两天都想看海：把海边版当主线</h3><p>直接切顶部「红海湾海边」：义忠牛腩煲 → 遮浪双面海 → 海上古堡/南海观音 → 二马路小吃。海边版开车多、走路少，但到家约 19:30，比海丰版晚 2 小时。<b>如果只想看海、不想赶，建议砍掉炮台公园，15:45 直接回二马路。</b></p></div>';
+  h+='<div class="info-card"><h3>🏖 海边版想换个人少的海滩</h3><p><b>金町湾</b>：免费，7 公里白沙滩、风帆礼堂、海上钢琴，离汕尾城区更近，停车约 10 元。适合不想开 40 分钟去遮浪、只想散步看日落的人。遮浪的「双面海」是别处看不到的，金町湾胜在人少和顺路。</p></div>';
+  h+='<div class="info-card"><h3>🌧 下雨怎么办</h3><p>海丰版：红宫红场和彭湃故居都是室内为主，雨大就跳过中山路骑楼，改去<b>老三赤鑫口福</b>或<b>肥姨小米馆</b>坐着吃；海边版：直接放弃遮浪，改<b>凤山祖庙 + 品清湖栈道</b>，再去二马路，全程有顶。</p></div>';
+  h+='<div class="info-card"><h3>📅 周一去</h3><p>红宫红场、彭湃故居、得趣书室的周一开放说法不一致。稳妥做法：出发前打 <b>0660-6622370</b>；如果确认闭馆，直接切「红海湾海边」版，或把海丰改成中山路骑楼 + 老市场 + 小吃。</p></div>';
+  h+='<div class="info-card"><h3>🅿️ 停车与排队</h3><p>· 木兴有专用停车场；义忠门前小停车场，<b>11:30 前到</b>。<br>· 红宫红场停<b>信利蓝天停车楼</b>（红城大道西，24 小时）；周末可试红宫西侧文化城停车场（9:00–17:30，外地小轿车）。<br>· 二马路别开进去：信利城市广场 12 元/小时、金悦汇 6 元/小时、中山渡口 3 元/小时。<br>· 遮浪景区停车 10 元/车；海上古堡和南海观音共用停车场，再 10 元。</p></div>';
+  h+='<h3 class="shop-section">备选店铺</h3><div class="grid">';
+  cards.forEach(function(id){h+=cardHtml(id)});
+  h+='</div>';
+  return h;
+}
+function renderInfo(){
+  var h='<div class="page-head"><p class="kicker">实用信息</p><h1>门票 · 交通 · 预算</h1><p class="sub">出发前扫一眼</p></div>';
+  h+='<div class="info-card"><h3>🎫 门票与预约</h3><p>· <b>红宫红场免费</b>，公众号「海丰红宫红场旧址纪念馆」预约 + 身份证；8:30–17:30，17:00 停止入馆。<br>· <b>彭湃故居 / 得趣书室免费</b>，实名登记；得趣书室 12:00–14:30 午休。<br>· <b>凤山祖庙 ¥15</b>，含凤仪台、妈祖圣迹馆；现场扫码或公众号购票。<br>· <b>遮浪半岛 ¥16/人</b>，停车 ¥10/车；海上古堡、南海观音免费，共用停车场 ¥10/车。<br>· 周一开放情况说法不一（红宫/彭湃），出发前电话 0660-6622370。</p></div>';
+  h+='<div class="info-card"><h3>🚗 交通速查</h3><p><b>惠州江北 → 海丰</b>：G1523 甬莞高速（潮惠段）→「海丰」出口（海紫公路将军山）；约 110–125 km、1.5–2 小时，过路费约 40–60 元。别选「海丰西」。<br><b>惠州江北 → 汕尾城区</b>：G1523 → 沈海高速（G15）汕尾出口；约 130–140 km、约 2 小时，过路费约 50–75 元。<br><b>海丰 → 汕尾城区</b>：约 40 分钟。<br><b>汕尾城区 → 遮浪</b>：约 28 km、40–50 分钟。<br><b>回程</b>：汕尾出口上 G15 → 凌坑互通 → 广惠高速 → 惠州江北。</p></div>';
+  h+='<div class="info-card"><h3>🅿️ 停车汇总</h3><p>· 木兴牛杂家：<b>专用停车场</b>。<br>· 红宫红场：<b>信利蓝天停车楼</b>（红城大道西，24 小时）最稳；周末可试红宫西侧文化城停车场（9:00–17:30，外地小轿车）。路边易抄牌。<br>· 中山路：步行街，车停信利/文化城，走完回来取。<br>· 义忠牛腩档：门前小停车场，11:30 前到。<br>· 二马路：信利城市广场 12 元/小时、金悦汇 6 元/小时、中山渡口 3 元/小时。<br>· 遮浪：景区停车场 10 元/车；古堡/观音共用停车场 10 元/车。</p></div>';
+  h+='<div class="info-card"><h3>💰 两人预算</h3><p><b>海丰版</b>：高速往返约 80–120，油费约 130–160，午餐约 120–150，小吃/糖水约 20–40；红宫/彭湃免费。合计约 <b>¥350–470</b>。<br><b>海边版</b>：高速往返约 100–150，油费约 150–180，午餐约 130–150，遮浪门票 32 + 停车 20，二马路小吃约 60–100。合计约 <b>¥480–630</b>。<br>未计购物和临时加菜。</p></div>';
+  h+='<div class="info-card"><h3>🌤 12 月天气</h3><p>汕尾/海丰 12 月平均最高 21℃、最低 13℃，全年最干，降水概率约 12%，海边风大。日落约 17:33，16:30 前到海边最好。<b>洋葱式穿法</b>：长袖 + 薄外套，带防晒和防滑鞋；海边不要下非泳区。</p></div>';
+  h+='<div class="info-card"><h3>🥩 关于「牛尾煲」</h3><p>汕尾/海丰没有纯牛尾煲的专门名店，本地人吃牛尾基本都在<b>牛杂火锅/牛杂煲</b>里。海丰的<b>木兴</b>（牛尾、牛腩、牛杂、牛筋一锅）和<b>群兴</b>（牛尾是招牌，但做牛杂粉）最接近；汕尾城区的<b>义忠</b>是牛腩牛杂煲，牛尾要电话问。想吃「整锅牛尾」的胶质厚味，点单时直接说「牛杂小锅加一份牛尾」，别指望菜单上有一道叫「牛尾煲」的菜。</p></div>';
+  h+='<div class="info-card"><h3>📱 手机上怎么用</h3><p>· 卡片里的「高德 / 苹果地图 / 小红书 / 大众点评」都会<b>直接唤起 App</b>，并落到这家店，不会替换当前页面。<br>· 顶部「开启定位」后，卡片会显示离你多远；定位不可用时用「手动选点」。<br>· 点时间轴左边的圆点可以标记完成，进度条会走。<br>· 顶部「海丰老城 / 红海湾海边」可随时切换两套行程。</p></div>';
+  return h;
+}
+function openModal(id){
+  var s=shops[id];if(!s)return;
+  var tags={food:'tag-food',cafe:'tag-cafe',shop:'tag-shop',spot:'tag-spot',hotel:'tag-hotel'};
+  var d=getDist(id),distHtml=d!==null?'<span>📏 距你 '+fmtDist(d)+'</span>':'';
+  var checked=checklist[id]?' checked':'';
+  var extra='';
+  if(s.park)extra+='<span>🅿️ '+s.park+'</span>';
+  if(s.tel)extra+='<span>📞 <a href="tel:'+s.tel+'" onclick="event.stopPropagation()">'+s.tel+'</a></span>';
+  document.getElementById('modalBox').innerHTML=
+    '<div class="body"><button class="close" onclick="closeModal()">✕</button>'+
+    '<h3><span class="modal-check'+checked+'" data-shop="'+id+'" onclick="event.stopPropagation();toggleCheck(\''+id+'\');refreshAllChecks()">'+(checklist[id]?'✓':'')+'</span>'+id+'</h3>'+
+    '<div><span class="tag '+tags[s.tag]+'">'+s.cuisine+'</span></div>'+
+    '<div class="info-row"><span>📍 '+s.addr+'</span></div>'+
+    '<div class="info-row"><span>🕒 '+s.time+'</span><span>💰 '+s.price+'</span><span>🧊 空调 '+s.ac+'</span><span>🪑 可坐 '+s.sit+'</span>'+distHtml+'</div>'+
+    (extra?'<div class="info-row">'+extra+'</div>':'')+
+    (s.rating?'<div class="info-row"><span>⭐ '+s.rating+'</span></div>':'')+
+    '<div class="desc">'+s.desc+'</div>'+
+    '<div class="must-try">★ 必试：'+s.must+'</div>'+
+    platLinks(id)+
+    '</div>';
+  var sy=window.pageYOffset||document.documentElement.scrollTop;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow='hidden';document.body.style.position='fixed';document.body.style.top='-'+sy+'px';document.body.style.width='100%';document.body.dataset.scrollY=sy;
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  var sy=parseInt(document.body.dataset.scrollY)||0;document.body.dataset.scrollY='';
+  document.body.style.overflow='auto';document.body.style.position='';document.body.style.top='';document.body.style.width='';
+  window.scrollTo(0,sy);
+}
+function navA(id,label){return '<a href="#'+id+'" onclick="return navGo(\''+id+'\',this)">'+label+'</a>'}
+function navGo(id,el){
+  switchPage(id,el);
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  return false;
+}
+function renderNav(){
+  var el=document.getElementById('navLinks');if(!el)return;
+  var h='';
+  h+='<div class="section">行程</div>';
+  h+=navA('d1',PLAN==='sea'?'🌊 一日游 · 红海湾海边':'🥘 一日游 · 海丰老城');
+  h+='<div class="section">地图与目录</div>';
+  h+=navA('map','🗺️ 电子地图');
+  h+=navA('dirEat','🍜 必吃目录');
+  h+=navA('dirPlay','📍 逛玩目录');
+  h+=navA('alts','🎯 备选与可删');
+  h+='<div class="section">实用信息</div>';
+  h+=navA('info','🎫 门票 · 交通 · 预算');
+  el.innerHTML=h;
+  var k=document.getElementById('brandKicker'),t=document.getElementById('brandTitle'),d=document.getElementById('brandDate');
+  if(k)k.textContent=PLAN==='sea'?'SHANWEI · RED BAY':'SHANWEI · HAIFENG';
+  if(t)t.textContent='汕尾一日游';
+  if(d)d.textContent=PLAN==='sea'?'牛尾煲 · 红海湾海边':'牛尾煲 · 海丰老城';
+  var a=el.querySelector('a[href="#'+currentPage+'"]');
+  if(a)a.classList.add('active');
+}
+function renderPlanSwitch(){
+  var el=document.getElementById('planSwitch');if(!el)return;
+  el.innerHTML='<button type="button" title="海丰老城慢游" class="'+(PLAN==='hf'?'on':'')+'" onclick="setPlan(\'hf\')">海丰老城</button>'+
+               '<button type="button" title="红海湾海边版" class="'+(PLAN==='sea'?'on':'')+'" onclick="setPlan(\'sea\')">红海湾海边</button>';
+  var t=document.getElementById('planBarTitle');
+  if(t)t.textContent='路线';
+}
+function setPlan(p){
+  if(p===PLAN)return;
+  PLAN=p;try{localStorage.setItem("sw2026_plan",p)}catch(e){}
+  currentPage='d1';
+  renderPlanSwitch();
+  renderNav();
+  switchPage(currentPage,document.querySelector('nav a[href="#'+currentPage+'"]'));
+}
+var pageScrolls={},currentPage='d1';
+function switchPage(id,el){
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('active')});
+  if(el)el.classList.add('active');
+  if(el&&window.innerWidth<=768){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+  var m=document.getElementById('mainContent');
+  pageScrolls[currentPage]=window.pageYOffset||document.documentElement.scrollTop;
+  if(_map){_map.remove();_map=null;}
+  if(routesFor()[id])m.innerHTML=renderRoute(id);
+  else if(id==='map')m.innerHTML=renderMap();
+  else if(id==='alts')m.innerHTML=renderAlts();
+  else if(id==='dirEat')m.innerHTML=renderDir(["木兴牛杂家","群兴牛杂店","义忠牛腩档","老茶头牛腩煲","阿姨九毛膏","肥姨小米馆","老三赤鑫口福","老雷牛肉饼","源记菜粿","汕中路口薄饼","灰窑红记老菜茶","宗记甜品","一道生腌","二马路美食街"],"汕尾 · 必吃");
+  else if(id==='dirPlay')m.innerHTML=renderDir(["红宫红场","中山路骑楼老街","彭湃故居","得趣书室","凤山祖庙","品清湖·星河湾栈道","遮浪半岛旅游区","海上古堡","南海观音","炮台公园","金町湾"],"汕尾 · 逛玩");
+  else if(id==='info')m.innerHTML=renderInfo();
+  currentPage=id;
+  setTimeout(function(){
+    window.scrollTo(0,pageScrolls[id]||0);
+    if(id==='map')showMap(PLAN==='sea'?'sea':'hf');
+    setTimeout(refreshAllChecks,80);
+  },40);
+  initGeo();
+}
+var PLAN='hf',_map=null;
+(function(){
+  try{var p=localStorage.getItem("sw2026_plan");if(p==='hf'||p==='sea')PLAN=p}catch(e){}
+  try{checklist=JSON.parse(localStorage.getItem("sw2026_checks")||"{}")||{}}catch(e){checklist={}}
+  try{var l=JSON.parse(localStorage.getItem("sw2026_loc")||"null");if(l&&l.lat)userPos=l}catch(e){}
+  var start=(location.hash||'').replace('#','')||'d1';
+  var valid={d1:1,map:1,dirEat:1,dirPlay:1,alts:1,info:1};
+  if(!valid[start])start='d1';
+  currentPage=start;
+  renderPlanSwitch();
+  renderNav();
+  switchPage(start,document.querySelector('nav a[href="#'+start+'"]'));
+})();
+</script>
+</body>
+</html>
