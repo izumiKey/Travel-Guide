@@ -738,13 +738,24 @@ function renderRoute(k){
   h+='</div>';
   return h;
 }
+// 按长度截断 HTML 摘要：不切断标签，并补齐未闭合的标签，避免后续卡片被吞进去
+function clipHtml(s,n){
+  if(s.length<=n)return s;
+  var cut=s.slice(0,n);
+  var lt=cut.lastIndexOf('<'),gt=cut.lastIndexOf('>');
+  if(lt>gt)cut=cut.slice(0,lt);
+  var open=[],re=/<(\/?)([a-z][a-z0-9]*)[^>]*>/gi,m;
+  while((m=re.exec(cut))){if(m[1])open.pop();else open.push(m[2]);}
+  while(open.length)cut+='</'+open.pop()+'>';
+  return cut+'…';
+}
 function cardHtml(id){
   var s=shops[id];if(!s)return'';
   var d=getDist(id);
   var h='<div class="card'+(checklist[id]?' checked':'')+'" data-shop="'+id+'" onclick="openModal(\''+id+'\')">';
   h+='<span class="dist-badge dist-badge-dynamic" data-shop="'+id+'" style="'+(d!==null?'':'display:none')+'">'+(d!==null?fmtDist(d):'')+'</span>';
   h+='<div class="name">'+id+'<span class="tag tag-'+s.tag+'">'+s.cuisine+'</span></div>';
-  h+='<div class="short">'+s.desc.substring(0,64)+'…</div>';
+  h+='<div class="short">'+clipHtml(s.desc,64)+'</div>';
   h+='<div class="meta">📍 '+s.addr+'<br>💰 '+s.price+' · 🕒 '+s.time+(s.rating?'<br>⭐ '+s.rating:'')+'</div>';
   if(s.tag==='hotel'){
     h+='<div class="card-links"><a class="ctrip" href="'+linkCtrip(id)+'" data-scheme="'+schemeCtrip(id)+'" target="_blank" onclick="event.stopPropagation();return deepLinkGo(this)">🏨 携程查价</a>'+
